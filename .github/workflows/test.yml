@@ -31,6 +31,11 @@ jobs:
           require-checksums: true
       - name: hooks
         run: sh tests/hooks.sh
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7.2.0
+        with:
+          node-version: 26
+      - name: languages
+        run: sh tests/languages.sh typescript rust
       - name: scripts
         if: runner.os == 'Linux'
         run: |

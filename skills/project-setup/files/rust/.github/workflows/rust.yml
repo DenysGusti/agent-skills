@@ -1,0 +1,32 @@
+# Format, lints and tests on every change, with the compiler of rust-toolchain.toml and the versions of Cargo.lock.
+# An action is pinned to a commit (its version behind it): its owner can move a tag to other code.
+name: rust
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - name: compiler             # rustup is on the runners; it reads rust-toolchain.toml
+        run: rustup toolchain install
+      - name: format
+        run: cargo fmt --all --check
+      - name: lints                # --locked: stops when Cargo.lock does not fit Cargo.toml
+        run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+      - name: tests
+        run: cargo test --workspace --all-features --locked
