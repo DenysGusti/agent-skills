@@ -51,8 +51,13 @@ Another language: say that there is no page for it and do steps 1 to 4 and 6; pr
 ## 3. The rules
 
 - `files/common/AGENTS.template.md` becomes `AGENTS.md`; fill every `<...>` and delete what does not apply.
-  `files/common/CLAUDE.template.md` becomes `CLAUDE.md`: one line, `@AGENTS.md`. (The templates have other names so
-  that no agent takes them for rules.)
+  (The template has another name so that no agent takes it for rules.)
+- No `CLAUDE.md`: Claude Code reads `AGENTS.md` itself since 2.1.277. But one `CLAUDE.md` or `CLAUDE.local.md` in the
+  folder **or above it** and it reads only that one: delete a `CLAUDE.md` that holds just `@AGENTS.md`, look in the
+  folders above, keep personal notes in `~/.claude/CLAUDE.md`. An older version is updated, not supported.
+- Nothing for one agent only. A skill of the project is written once, in `.agents/skills/<name>/SKILL.md`: Codex and
+  Antigravity list it themselves, Claude Code does not look there but opens the file when `AGENTS.md` names the skill and
+  says when to read it. So no `.claude/skills` with copies, links or pointers.
 - Rules that exist in several files (`CLAUDE.md`, `GEMINI.md`, `.cursorrules`) are merged into `AGENTS.md`;
   contradictions are shown to the owner.
 - A stricter rule of the project stays (for example: no suppression at all).

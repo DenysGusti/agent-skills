@@ -18,30 +18,36 @@ A skill is a folder; each agent looks for it in its own place (checked on 2026-1
 
 | Agent | For all your projects | For one project | Documentation |
 | - | - | - | - |
-| Claude Code | `~/.claude/skills/` | `.claude/skills/` | [skills](https://code.claude.com/docs/en/skills) |
+| Claude Code | only `~/.claude/skills/` | `.agents/skills/`, named in `AGENTS.md` | [skills](https://code.claude.com/docs/en/skills) |
 | Codex | `~/.agents/skills/` | `.agents/skills/` | [skills](https://learn.chatgpt.com/docs/build-skills) |
 | Antigravity (app, CLI) | `~/.agents/skills/` | `.agents/skills/` | [skills](https://antigravity.google/docs/skills) |
 | Antigravity (IDE) | `~/.gemini/config/skills/` | `.agents/skills/` | the same page |
 
-Linux, macOS, Git Bash:
+In a project there is nothing for one agent only: Claude Code does not look into `.agents/skills`, but opens a skill there
+that `AGENTS.md` names (tried with 2.1.358). For all your projects there is one copy, in `~/.agents/skills`, and a link to
+it for Claude Code, made once. Linux, macOS:
 
 ```sh
-mkdir -p ~/.claude/skills ~/.agents/skills
-cp -R ~/agent-skills/skills/* ~/.claude/skills/
-cp -R ~/agent-skills/skills/* ~/.agents/skills/
+mkdir -p ~/.agents/skills ~/.claude/skills
+for skill in project-setup research; do
+    cp -R ~/agent-skills/skills/$skill ~/.agents/skills/
+    ln -s ~/.agents/skills/$skill ~/.claude/skills/$skill
+done
 ```
 
-PowerShell:
+Windows, in PowerShell (a junction needs no administrator; `ln -s` of Git Bash would make a copy):
 
 ```powershell
-foreach ($place in "$HOME\.claude\skills", "$HOME\.agents\skills") {
-    New-Item -ItemType Directory -Force $place | Out-Null
-    Copy-Item -Recurse -Force "$HOME\agent-skills\skills\*" $place
+New-Item -ItemType Directory -Force "$HOME\.agents\skills", "$HOME\.claude\skills" | Out-Null
+foreach ($skill in 'project-setup', 'research') {
+    $copy = "$HOME\.agents\skills\$skill"
+    Copy-Item -Recurse "$HOME\agent-skills\skills\$skill" $copy
+    New-Item -ItemType Junction -Path "$HOME\.claude\skills\$skill" -Target $copy | Out-Null
 }
 ```
 
-To update: `git pull`, then delete the copied folders and copy again. Claude Code and Codex also follow a symbolic link
-instead of a copy; the documentation of Antigravity does not say.
+To update: `git pull`, delete the two folders in `~/.agents/skills` and copy them again; the links stay. Antigravity (IDE)
+needs the same link in its own folder. Only the newest version of each agent is supported.
 
 Then ask, for example: "set up this project with the skill project-setup" or "look over the setup of this repository and
 only report".

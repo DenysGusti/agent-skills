@@ -29,7 +29,7 @@ try() {    # <name> <pass or stop> <text> <command...>
 undo() { git reset -q --hard && git clean -qfd; }
 
 git init -q -b main "$work/repo" && cd "$work/repo" || exit 1
-cp -R "$setup/files/common/." . && mv AGENTS.template.md AGENTS.md && mv CLAUDE.template.md CLAUDE.md
+cp -R "$setup/files/common/." . && mv AGENTS.template.md AGENTS.md
 git config core.hooksPath .githooks
 git config core.safecrlf false     # no notes about line ends in between
 git config core.fileMode false    # as on Windows: the bit is set only in git
@@ -90,10 +90,17 @@ printf 'a\n++ x\n%s HEAD\nb\n' '<<<<<<<' > c.sql && git add -A
 try 'a conflict marker' stop 'c.sql:3' git commit -qm conflict
 undo
 
-mkdir -p .agents/skills/demo .claude/skills/demo
+mkdir -p .agents/skills/demo
 printf -- '---\nname: demo\ndescription: one\n---\ntext\n' > .agents/skills/demo/SKILL.md
-printf -- '---\nname: demo\ndescription: two\n---\nread on there\n' > .claude/skills/demo/SKILL.md && git add -A
-try 'the pointer of a skill with another head' stop '.claude/skills/demo/SKILL.md' git commit -qm skill
+git add -A
+try 'a skill that AGENTS.md does not name' stop 'does not name' git commit -qm skill
+printf -- '- \140demo\140 (.agents/skills/demo/SKILL.md): never\n' >> AGENTS.md && git add -A
+try 'a skill that AGENTS.md names' pass '' git commit -qm skill
+mkdir -p .claude/skills/demo && cp .agents/skills/demo/SKILL.md .claude/skills/demo/ && git add -A
+try 'a second copy of a skill for one agent' stop '.claude/skills/demo/SKILL.md' git commit -qm copy
+undo
+mkdir -p sub && echo 'other rules' > sub/CLAUDE.md && git add -A
+try 'rules for one agent only' stop 'sub/CLAUDE.md' git commit -qm claude
 undo
 awk 'BEGIN { for (i = 0; i < 400; i++) print "a rule that is much too long for the file of the rules and says little" }' \
     >> AGENTS.md && git add -A

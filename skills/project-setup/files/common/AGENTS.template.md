@@ -2,8 +2,8 @@
 
 <ONE OR TWO SENTENCES: WHAT IT IS, FOR WHOM, WHAT MATTERS MOST>
 
-This file is the only place of the rules, for every agent: Codex and Antigravity read it themselves, Claude Code through
-`CLAUDE.md`, which holds only `@AGENTS.md`. No second rule file beside it: two copies drift apart.
+This file is the only place of the rules, for every agent. No second rule file beside it: two copies drift apart, and
+with a `CLAUDE.md` or `CLAUDE.local.md` Claude Code no longer reads this one.
 
 ## Commands
 
@@ -12,6 +12,13 @@ This file is the only place of the rules, for every agent: Codex and Antigravity
 - Format, lint, types: `<COMMAND>`
 - All checks, as the CI runs them: `<COMMAND>`
 - Once per clone: `git config core.hooksPath .githooks`
+
+## Skills
+
+Open the file before a task it is for and follow it, also if your program does not list the skills; do not answer or
+start from the name alone.
+
+- `<NAME>` (`.agents/skills/<NAME>/SKILL.md`): <WHEN>
 
 ## Rules
 

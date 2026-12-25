@@ -28,9 +28,11 @@ private=$(printf '%s\n' "$files" | grep -iE \
     grep -viE '\.(example|sample|template)$')
 [ -z "$private" ] || report 'secrets or settings of one computer, not for the repository' "$private"
 
-large=$(printf '%s\n' "$files" | while IFS= read -r file; do
-    size=$(git cat-file -s ":$file" 2>/dev/null) || continue          # a submodule has no size
-    [ "$size" -gt $((max_kb * 1000)) ] || continue
+# the sizes of all files with one call of git: one call per file takes minutes on Windows
+large=$(git -c core.quotePath=false ls-files -s | awk '$1 != 160000 { id = $2; sub(/^[^\t]*\t/, ""); print id, $0 }' |
+    git cat-file --batch-check='%(objectsize) %(rest)' | awk -v max=$((max_kb * 1000)) '$1 > max' |
+    while read -r size file; do
+    printf '%s\n' "$files" | grep -qxF -- "$file" || continue
     case $(git check-attr --cached allow-large -- "$file") in *': set') continue ;; esac
     echo "$file: $((size / 1000)) kB"
 done)
@@ -82,13 +84,13 @@ rules=$(git show :AGENTS.md 2>/dev/null | tr -d '\r' | LC_ALL=C awk '{ n += leng
 [ "$rules" -le $max_rules ] || \
     report 'too long, an agent would read only its start' "AGENTS.md: $rules of $max_rules bytes"
 
-# a skill of the project is written once, in .agents/skills (Codex, Antigravity); Claude Code finds it by a file in
-# .claude/skills with the same head that says where to read on
-head_of() { git show ":$1" 2>/dev/null | tr -d '\r' | awk '/^---$/ { n++; next } n == 1'; }
-pointers=$(git ls-files '.agents/skills/*/SKILL.md' | while IFS= read -r skill; do
-    pointer=".claude/${skill#.agents/}"
-    [ "$(head_of "$skill")" = "$(head_of "$pointer")" ] || echo "$pointer"
+# with a CLAUDE.md Claude Code no longer reads AGENTS.md; a skill is written once, in .agents/skills
+one_agent=$(git ls-files | grep -E '(^|/)(CLAUDE\.md$|\.claude/skills/)')
+[ -z "$one_agent" ] || report 'for one agent only (rules: AGENTS.md, skills: .agents/skills)' "$one_agent"
+# Claude Code does not look into .agents/skills: it finds a skill by its name in AGENTS.md
+unnamed=$(git ls-files '.agents/skills/*/SKILL.md' | cut -d/ -f3 | while IFS= read -r skill; do
+    git show :AGENTS.md 2>/dev/null | grep -qF "\`$skill\`" || echo "$skill"
 done)
-[ -z "$pointers" ] || report 'missing, or another name or description than in .agents/skills' "$pointers"
+[ -z "$unnamed" ] || report 'skills that AGENTS.md does not name' "$unnamed"
 
 exit $failed
