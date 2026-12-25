@@ -79,16 +79,16 @@ mod tests {
     }
 }'
     put() { printf '%s%s%s\n' "$good" "$1" "$tests" > src/lib.rs; }
-    lints() { cargo clippy --quiet --all-targets --all-features --locked -- -D warnings; }
+    try_lints() { try "$1" "$2" "$3" cargo clippy --quiet --all-targets --all-features --locked -- -D warnings; }
     put '' && cargo generate-lockfile --quiet
     try 'rust: format' pass '' cargo fmt --check
-    try 'rust: lints' pass '' lints
+    try_lints 'rust: lints' pass ''
     try 'rust: test' pass '1 passed' cargo test --locked
     bad() {    # <name> <text> <code>
         put "
 $3
 "
-        try "rust: $1" "${4:-stop}" "$2" lints
+        try_lints "rust: $1" "${4:-stop}" "$2"
     }
     bad 'unwrap' unwrap_used '/// Demo.
 #[must_use]
