@@ -38,7 +38,7 @@ start from the name alone.
 - **What one computer has is not a rule:** thread limits, paths and keys are in its environment or in files outside git.
 - Tests come with the behaviour they test; an expected value comes from the requirement, not from the program's output.
 - **What must always hold is a test:** a balance, a sum of shares, a unit, an order. A comparison with an older result
-  cannot see an error that both have.
+  cannot see an error that both have. Inputs drawn at random with a fixed seed show more than one worked example.
 - One topic per commit; its text says why. Documentation changes in the commit of the code it describes.
 - <WHAT IS SPECIAL HERE: ONLY WHAT AN AGENT CANNOT SEE IN THE CODE>
 

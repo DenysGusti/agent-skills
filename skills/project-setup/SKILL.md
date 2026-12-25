@@ -111,12 +111,18 @@ A check that has never failed is not known to work. For each one make it fail on
 
 - a file over the limit, a file named `.env`, a suppression without a reason: the commit is stopped;
 - a badly formatted line, a warning, a wrong type, a failing test: each its own check fails;
+- **the tests themselves:** small mistakes in the program, one at a time (a part of a sum left out, a factor 0.99, a
+  record not written), built and tested in a clean working tree and undone at once: a mistake that no test finds shows
+  what is not tested;
 - C++: a read past the end of an array in a test: the sanitizer build fails;
 - a clean clone in another folder: the commands of the README work as written there; a file that is not in git but needed
   is named in the README, and the program says so when it is missing;
 - tests that need such a file cannot run in the CI: they are skipped there with that reason, and `AGENTS.md` names them
   under "nobody but the author", to run before a push;
 - the CI, once the owner agreed to push: open the run and read it, also that the tests really ran (their number).
+
+**Equal outputs prove only what the cases reach.** When a change is meant to change results and the comparison with the old
+ones shows no difference, the cases do not reach it: add one that does, before calling the change correct.
 
 ## 7. Report
 

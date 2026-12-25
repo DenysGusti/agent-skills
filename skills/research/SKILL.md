@@ -31,6 +31,8 @@ The result is an answer someone can act on and check. A wrong statement in a sur
   something weaker, about another version, another case?
 - Several pages that copy one source are one source.
 - A number: its unit, what it is compared with, how many cases, who measured and who paid.
+- A surprising number is doubted first: look at the cases behind it before you tell it. Often it is an empty case, another
+  unit or another definition, and not the effect.
 - What can be tried is tried: a small run says more than three articles. Give the command and the version.
 - A source that is cited was opened. No reference from memory: a title that sounds right may not exist.
 

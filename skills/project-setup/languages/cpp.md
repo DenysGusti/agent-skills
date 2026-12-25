@@ -65,6 +65,8 @@ Before warnings block: configure with `--compile-no-warning-as-error`.
   not stop the build. The same sources are built without one.
 - **MSVC has only the address sanitizer**, and it does not work with `/RTC1` of a CMake Debug build: the preset uses
   `RelWithDebInfo`.
+- **Random test inputs:** the engines of `<random>` give the same numbers with every compiler, the distributions do not.
+  For the same cases everywhere, scale the bits of `mt19937_64` yourself.
 - **`assert` is empty in Release and RelWithDebInfo** (`NDEBUG`): tests need a check of their own.
 - **`InsertBraces` of clang-format changes more than whitespace.** Switch it on in a second commit and prove that one with
   `only_format.sh HEAD '{}'`.
