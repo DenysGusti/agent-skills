@@ -51,6 +51,9 @@ uv lock --upgrade                 # newer versions: its own commit, with all che
 - Old `noqa`: `RUF100` first, it finds those that suppress nothing. Only the rest need a reason.
 - Scripts that run only inside of another program (Blender, QGIS) are no uv project: a `ruff.toml` and `uvx ruff check` in
   the CI, and say in the report that their tests and types are not checked.
+- Freeze old findings: `uv run ruff check --add-noqa="baseline 2026-12"` writes the rule and the marker behind each line;
+  `RUF100` reports the ones that are no longer needed, `grep -rc` counts the rest. `ty check --add-ignore` does the same for
+  types but writes no reason: add the marker, else the hook stops the commit.
 - Exceptions for single rules, not for a group: all of `S` in the tests also hides `exec` and `eval` (S102, S307), and
   `ANN` for the whole folder leaves `conftest.py` and shared helpers without types.
 - Foreign letters in texts (RUF001 to RUF003): the few that are meant go into `allowed-confusables`; the rule stays on and

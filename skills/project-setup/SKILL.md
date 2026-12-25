@@ -92,8 +92,8 @@ the tests:
    reads the file; locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`, and `git blame` then fails on a
    branch without the file). A squash or a rebase gives the commit another hash: enter the one that is on the main
    branch. Open branches will conflict: ask when is a good time.
-2. **The warnings**, reported and not blocking. Group them by rule with counts; read examples of each. Fix them, one rule
-   per commit; a finding that is a bug gets a test. Where the check is wrong, the exception is as small as it can be:
+2. **The warnings.** All rules on; group the findings by rule with counts and read examples of each. Rules that find real
+   bugs in few places: fix now, one rule per commit, a bug with its test. Where the check is wrong, the exception is as small as it can be:
    - a few places: a suppression with its reason in that line;
    - many places in one kind of file: single rules, not groups, for the smallest path that fits (tests, but not the
      helpers they share);
@@ -102,7 +102,12 @@ the tests:
 
    Then run once with all exceptions off and read what they hide, and plant one mistake for each excepted rule in a file
    that has no exception: it must be found.
-3. **Only then blocking:** warnings as errors, the checks in the CI.
+3. **Blocking as soon as possible,** so that no new mistake gets in while the old ones are being fixed. Few findings: fix
+   them all first. Many: freeze the places, not the rules, in one commit, each with a marker such as `baseline 2026-12`,
+   which nobody takes for a checked exception. Then warnings are errors, in the hook or the CI. A tool that cannot freeze
+   places: the rule only reports in the files that have old findings and blocks in all others.
+4. **The frozen places go away,** one rule per commit, likely bugs first, style last; their number only falls. A place
+   that turns out to be right gets its real reason instead of the marker.
 
 **Versions are looked up, not remembered,** at the place of the release (the project's own releases page, PyPI, npm): the
 newest stable one, no preview. The language pages have a date; when it is older than about three months, look up again.
