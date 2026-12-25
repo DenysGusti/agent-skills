@@ -24,7 +24,7 @@ files=$(changes --name-only --diff-filter=ACMT "$@") || exit 1
 private=$(printf '%s\n' "$files" | grep -iE \
     -e '(^|/)(\.env(\..+)?|credentials\.json|\.netrc|\.pypirc|id_(rsa|dsa|ecdsa|ed25519))$' \
     -e '\.(p12|pfx|jks|keystore|kdbx)$' \
-    -e '(^|/)(CMakeUserPresets\.json|\.claude/settings\.local\.json|CLAUDE\.local\.md)$' |
+    -e '(^|/)(private-words\.txt|CMakeUserPresets\.json|\.claude/settings\.local\.json|CLAUDE\.local\.md)$' |
     grep -viE '\.(example|sample|template)$')
 [ -z "$private" ] || report 'secrets or settings of one computer, not for the repository' "$private"
 
@@ -53,12 +53,20 @@ keys="$keys|sk-(ant|proj)-[0-9A-Za-z_-]{20}|xox[abprs]-[0-9A-Za-z-]{10}|AIza[0-9
 found=$(matching "$keys" | cut -d: -f1,2)
 [ -z "$found" ] || report 'looks like a key (one that was ever pushed is replaced, not only deleted)' "$found"
 
+# words of this project that must not get in, one pattern per line, in a file that is not in git; the word is not printed
+if [ -s private-words.txt ]; then
+    words=$(tr -d '\r' < private-words.txt | grep -v '^$')
+    found=$(printf '%s\n' "$added" | grep -iE -e "$words" | cut -d: -f1,2)
+    [ -z "$found" ] || report 'has a word of private-words.txt' "$found"
+fi
+
 conflicts=$(matching '^[^:]*:[0-9]+:(<<<<<<< |>>>>>>> )')
 [ -z "$conflicts" ] || report 'conflict markers' "$conflicts"
 
 # a suppressed warning says why, in the same line, after the name of the rule
 marks='NOLINT(NEXTLINE|BEGIN)?(\([^)]*\))?|clang-format off|# *pragma +warning *\( *disable *:[ 0-9]*\)'
 marks="$marks|# *noqa(: *[A-Z]+[0-9]+([, ]+[A-Z]+[0-9]+)*)?|fmt: *(off|skip)|# *(type|ty|pyright): *ignore(\[[^]]*\])?"
+marks="$marks|(ox|es)lint-disable(-next-line|-line)?( +[@a-z0-9/-]+(, *[@a-z0-9/-]+)*)?|@ts-(ignore|expect-error|nocheck)"
 bare=$(printf '%s\n' "$added" | marks=$marks LC_ALL=C awk '
     /^[^:]*\.(md|rst|txt):/ { next }
     match($0, ENVIRON["marks"]) {

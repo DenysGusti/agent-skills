@@ -1,6 +1,6 @@
 ---
 name: project-setup
-description: Sets up a new or an existing repository so that its rules are checked by programs and not by memory - git, rules for coding agents (AGENTS.md), git hooks, format, warnings as errors, type checker, tests, sanitizers, CI. For C++ and Python. Use it to start a project, to add checks, a formatter, hooks or a CI to one, or to look over its setup. Not for a single script or for a change of the code itself.
+description: Sets up a new or an existing repository so that its rules are checked by programs and not by memory - git, rules for coding agents (AGENTS.md), git hooks, format, warnings as errors, type checker, tests, sanitizers, CI. For C++, Python, TypeScript and Rust. Use it to start a project, to add checks, a formatter, hooks or a CI to one, or to look over its setup. Not for a single script or for a change of the code itself.
 license: MIT
 compatibility: Needs git and a POSIX shell (on Windows the one of Git for Windows); network access to look up versions.
 ---
@@ -10,8 +10,9 @@ compatibility: Needs git and a POSIX shell (on Windows the one of Git for Window
 The aim: a rule that a program can check is checked by a program, on every computer, for every author; the rest is a
 short text that everyone reads. Paths below are relative to the folder of this skill.
 
-- `languages/cpp.md`, `languages/python.md`: tools, commands, traps. Read the page of the language before step 5.
-- `files/common/`, `files/cpp/`, `files/python/`: files to copy. Read a file before copying it; adapt it, do not add a
+- `languages/`: `cpp.md`, `python.md`, `typescript.md`, `rust.md`: tools, commands, traps. Read the page of the language
+  before step 5.
+- `files/common/` and a folder per language: files to copy. Read a file before copying it; adapt it, do not add a
   second mechanism beside one the project has.
 - `scripts/only_format.sh`: proves that a commit changed only the format.
 
@@ -42,6 +43,10 @@ Another language: say that there is no page for it and do steps 1 to 4 and 6; pr
   `git add -A`, **read `git status` before the commit**, then the first commit.
 - `files/common/.gitattributes` and `.editorconfig`. In an existing project the line ends change:
   `git add --renormalize .` as its own commit.
+- **Files that another program reads byte for byte** (exports of a vendor program, test data with fixed line ends): list
+  their folders first and give them `-text` in `.gitattributes` and `unset` values in `.editorconfig`, before the
+  renormalizing.
+- On Windows git may then say "LF will be replaced by CRLF" for many files: harmless, the repository holds LF.
 
 ## 3. The rules
 
@@ -50,6 +55,7 @@ Another language: say that there is no page for it and do steps 1 to 4 and 6; pr
   that no agent takes them for rules.)
 - Rules that exist in several files (`CLAUDE.md`, `GEMINI.md`, `.cursorrules`) are merged into `AGENTS.md`;
   contradictions are shown to the owner.
+- A stricter rule of the project stays (for example: no suppression at all).
 - Few rules, each with its reason. What a check enforces is not repeated as a rule. A ban needs a harm that has happened
   or is likely.
 
@@ -64,6 +70,9 @@ Another language: say that there is no page for it and do steps 1 to 4 and 6; pr
 - `sh tools/check_changes.sh --all` shows what the whole project has; the CI runs it on the main branch, so old findings
   are fixed (or marked with their reason) before the workflow goes in. For keys in the old history: a scanner such as
   gitleaks, always before a private repository becomes public. A key that was pushed is replaced.
+
+- A private project with words that must not get in (customers, addresses of servers): one pattern per line in the file
+  `private-words.txt`. The hook reads it, names the file that has one, and stops the list itself from being committed.
 
 ## 5. The language
 
@@ -80,7 +89,7 @@ the tests:
    per commit. A finding that is a bug gets a test.
 3. **Only then blocking:** warnings as errors, the checks in the CI.
 
-**Versions are looked up, not remembered,** at the place of the release (the project's own releases page, PyPI): the
+**Versions are looked up, not remembered,** at the place of the release (the project's own releases page, PyPI, npm): the
 newest stable one, no preview. The language pages have a date; when it is older than about three months, look up again.
 An action of the CI is pinned to the commit of its newest release:
 `gh api repos/<owner>/<action>/commits/<tag> --jq .sha`, with the version as a comment behind it.
@@ -95,10 +104,17 @@ A check that has never failed is not known to work. For each one make it fail on
 - a file over the limit, a file named `.env`, a suppression without a reason: the commit is stopped;
 - a badly formatted line, a warning, a wrong type, a failing test: each its own check fails;
 - C++: a read past the end of an array in a test: the sanitizer build fails;
-- a clean clone in another folder: the commands of the README work as written there;
+- a clean clone in another folder: the commands of the README work as written there; a file that is not in git but needed
+  is named in the README, and the program says so when it is missing;
+- tests that need such a file cannot run in the CI: they are skipped there with that reason, and `AGENTS.md` names them
+  under "nobody but the author", to run before a push;
 - the CI, once the owner agreed to push: open the run and read it, also that the tests really ran (their number).
 
 ## 7. Report
 
 What was changed (commits), what each check showed when it was made to fail, what was **not** checked, what the owner has
 to decide. Versions with the date and the place of the lookup.
+
+**And about this skill:** what was wrong or unclear, what you had to work out yourself, which check cost more than it
+gave, which one found something real. Say it to the owner; with their yes it becomes an issue at
+https://github.com/DenysGusti/agent-skills/issues. That page is public: no names of the project, of people or of files.

@@ -61,12 +61,26 @@ printf -- '-----BEGIN %s KEY-----\n' 'RSA PRIVATE' > conf.ini && git add -A
 try 'a private key' stop 'conf.ini:1' git commit -qm key
 undo
 
+printf 'secret-customer\r\n\r\n10\\.1\\.[0-9]+\r\n' > private-words.txt && printf 'a\nfor Secret-Customer\n' > w.txt
+git add w.txt
+try 'a private word' stop 'w.txt:2' git commit -qm word
+if printf '%s' "$out" | grep -qi customer; then out='the word itself is printed'; result 'the word is not printed' pass 1; fi
+printf 'a\nb\n' > w.txt && git add w.txt
+try 'no private word' pass '' git commit -qm word
+git add -f private-words.txt
+try 'the list of private words' stop 'private-words.txt' git commit -qm list
+git reset -q && rm private-words.txt
+
 echo 'int x; // NOLINT(some-check)' > b.cpp && git add -A
 try 'a suppression without a reason' stop 'b.cpp:1' git commit -qm lint
 printf 'int x; // NOLINT(some-check): the library needs this name\n' > b.cpp
 printf 'x = 1  # noqa: E501, F401\n' > b.py && git add -A
 try 'noqa without a reason, NOLINT with one' stop 'b.py:1' git commit -qm lint
 printf 'x = 1  # noqa: E501  the address is one word\ny = f()  # ty: ignore[no-matching-overload]  wrong stub\n' > b.py
+printf '// oxlint-disable-next-line typescript/no-explicit-any\nf();\n' > b.ts && git add -A
+try 'a suppression in TypeScript without a reason' stop 'b.ts:1' git commit -qm lint
+printf '// oxlint-disable-next-line typescript/no-explicit-any -- the library has no types\nf();\n' > b.ts
+printf '// @ts-expect-error: the stub is wrong\ng();\n' >> b.ts
 git add -A
 try 'suppressions with reasons' pass '' git commit -qm lint
 

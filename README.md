@@ -5,7 +5,7 @@ Google Antigravity. They set up every project in the same way, and so that progr
 
 | Skill | What it does |
 | - | - |
-| [project-setup](skills/project-setup/SKILL.md) | git, rules for agents, hooks, format, warnings, types, tests, sanitizers, CI, for a new or an existing C++ or Python project |
+| [project-setup](skills/project-setup/SKILL.md) | git, rules for agents, hooks, format, warnings, types, tests, sanitizers, CI, for a new or an existing project in C++, Python, TypeScript or Rust |
 | [research](skills/research/SKILL.md) | research from whole primary sources, with a skeptic and a list of what is not verified |
 
 ## Install
@@ -51,11 +51,17 @@ only report".
 ## Test
 
 `sh tests/hooks.sh` runs the hooks in a temporary repository: normal commits, too large and private files, keys, merges,
-pushes. The CI runs it on Linux and Windows.
+pushes. `sh tests/languages.sh typescript rust` builds a small project from the files of a language and breaks each check
+once: one that does not stop is a failure. The CI runs both on Linux and Windows.
+
+## Feedback
+
+Something is wrong, unclear or too strict in a real project: open an [issue](https://github.com/DenysGusti/agent-skills/issues),
+an agent too when its owner agrees. Say what happened and what you expected, without names of private projects.
 
 ## Left out on purpose
 
-- **Other languages than C++ and Python:** a page is written when a real project has tested it.
+- **Other languages:** a page is written when its commands were run and each of its checks was seen to fail.
 - **Rules of taste** (names, architecture): they belong into the `AGENTS.md` of a project.
 - **Hooks and settings of one agent:** git hooks and the CI hold for every agent and for people.
 - **A framework for hooks:** three short shell scripts need no installation.

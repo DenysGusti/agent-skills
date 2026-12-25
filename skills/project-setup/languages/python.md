@@ -16,7 +16,6 @@ of its plugins.
 ## A new project
 
 ```sh
-uv self update                    # or the package manager uv came with
 uv init --package --vcs none --author-from none --python 3.15 .
 uv add --dev ruff ty pytest
 ```
@@ -24,6 +23,11 @@ uv add --dev ruff ty pytest
 Append `files/python/pyproject.additions.toml` to `pyproject.toml`, copy `files/python/.github/workflows/python.yml`.
 In git: `pyproject.toml`, `uv.lock`, `.python-version`. In `.gitignore`: `.venv/`, `__pycache__/`, `dist/`, `build/`,
 `*.egg-info/`, `.pytest_cache/`, `.ruff_cache/`.
+
+An older uv than in the table: tell the owner, an update changes it for all projects of the computer.
+
+When `requires-python` allows older versions, the CI tests the oldest and the newest: a second axis `python` in the
+matrix, given to uv as `UV_PYTHON`.
 
 When a needed library has no wheel for the newest Python yet, take the one before it and say so.
 
