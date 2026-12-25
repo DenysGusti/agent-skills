@@ -120,7 +120,8 @@ repository or of one agent.
 
 ## 6. Prove it
 
-A check that has never failed is not known to work. For each one make it fail once, see that it stops, undo:
+A check that has never failed is not known to work. For each one make it fail once, see that it stops, undo. When a
+planted mistake is missed, look at the plant first: it may change nothing that is checked.
 
 - a file over the limit, a file named `.env`, a suppression without a reason: the commit is stopped;
 - a badly formatted line, a warning, a wrong type, a failing test: each its own check fails;

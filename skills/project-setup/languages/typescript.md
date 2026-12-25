@@ -71,6 +71,8 @@ npm outdated             # newer versions: their own commit, with all checks
 - **It leaves out only what is a type:** no `enum`, `namespace` or parameter properties; `erasableSyntaxOnly` finds them.
   Imports name the file with `.ts`.
 - **`node --test` without any test is a pass**; `vitest run` fails.
-- **`npm install` changes `package-lock.json`**, `npm ci` stops when it does not fit: the CI uses `ci`.
+- **`npm install` changes `package-lock.json`**, `npm ci` stops when it does not fit: the CI and the README use `ci`. An
+  older npm (seen up to 11.9.0, not with 11.12.1) also removes the `libc` entries from it: an updated Node.js brings a
+  newer npm.
 - **`exactOptionalPropertyTypes`** can be at odds with the types of older libraries: then switch off this one, with the
   reason, not `strict`.
