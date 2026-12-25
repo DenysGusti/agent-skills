@@ -66,14 +66,16 @@ Another language: say that there is no page for it and do steps 1 to 4 and 6; pr
 
 ## 4. Hooks and the change check
 
-- Copy `files/common/.githooks/`, `tools/check_changes.sh` and `.github/workflows/changes.yml`. Hook and CI run the same
-  script: a computer without hooks changes nothing about what is accepted.
+- Copy from `files/common/`: `.githooks/`, `.github/workflows/changes.yml` (a plain `ls` hides both) and
+  `tools/check_changes.sh`. Hook and CI run the same script: a computer without hooks changes nothing about what is
+  accepted.
 - `git config core.hooksPath .githooks` (once per clone: write it into the README), then
   `git update-index --chmod=+x .githooks/*`, else Linux and macOS skip the hooks.
 - With `core.hooksPath` set, git no longer runs what is in `.git/hooks`: Git LFS and other tools put their hooks there.
   Look first, and call them from the new hooks.
 - `sh tools/check_changes.sh --all` shows what the whole project has; the CI runs it on the main branch, so old findings
-  are fixed (or marked with their reason) before the workflow goes in. For keys in the old history: a scanner such as
+  are fixed (or marked with their reason) before the workflow goes in. It reads what is staged: `git add .gitattributes`
+  before `allow-large` counts. For keys in the old history: a scanner such as
   gitleaks, always before a private repository becomes public. A key that was pushed is replaced.
 
 - A private project with words that must not get in (customers, addresses of servers): one pattern per line in the file

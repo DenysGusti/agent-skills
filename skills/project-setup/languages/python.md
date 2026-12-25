@@ -48,6 +48,9 @@ uv lock --upgrade                 # newer versions: its own commit, with all che
   that are installed where it works today, before the old file goes.
 - Format first, then the rules of ruff: `uv run ruff check --statistics` gives the counts. Start with `E`, `F`, `B`, then
   add groups.
+- Old `noqa`: `RUF100` first, it finds those that suppress nothing. Only the rest need a reason.
+- Scripts that run only inside of another program (Blender, QGIS) are no uv project: a `ruff.toml` and `uvx ruff check` in
+  the CI, and say in the report that their tests and types are not checked.
 - Types last: `ANN` and `ty` from the modules that others use most. In scripts without types ty finds little.
 - **Read every line that `--fix` changes in a test.** It can leave a test that is always true: `{2, 2, 5} == {2, 5}`
   becomes `{2, 5} == {2, 5}` (B033), two nested `max` become the same call on both sides (PLW3301), and

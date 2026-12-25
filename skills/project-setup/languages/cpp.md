@@ -46,7 +46,8 @@ Before warnings block: configure with `--compile-no-warning-as-error`.
 
 - **All warnings, as errors, for all targets.** What says nothing about the code is left out in `cmake/checks.cmake`, for
   the whole project, with its reason beside it. Code of others is no target of these options: `find_package`, or
-  `FetchContent` with `SYSTEM` before the `include`.
+  `FetchContent` or `add_subdirectory(... EXCLUDE_FROM_ALL SYSTEM)` before the `include`. Where they cannot come before
+  it, make the warnings a function that is called for each own target; the sanitizer stays global and before them.
 - **`NOLINT` and the like** name the check and the reason in the same line; the hook looks for it.
 - **Each sanitizer has its own preset and build folder.** Address and thread cannot be in one program.
 - **The number of jobs** is `CMAKE_BUILD_PARALLEL_LEVEL` in the environment, not in a preset.
@@ -56,6 +57,10 @@ Before warnings block: configure with `--compile-no-warning-as-error`.
 - **Undefined behaviour is only printed** by default: the program goes on, ends with 0, and the test passes. Hence
   `-fno-sanitize-recover=all`.
 - **No tests is a pass** for `ctest`, unless the preset says `"noTestsAction": "error"`.
+- **CTest sees one test program as one test**, so nothing in it runs in parallel. When it takes long, let it run a part
+  of its tests by an argument, register the parts, and give the number of jobs in the environment (`CTEST_PARALLEL_LEVEL`).
+- **A template of others that comes in through a module** is reported in our file by MSVC, also with `/external`: leave
+  out that one warning for our targets, with the reason beside it (seen with C4201).
 - **Warnings together with a sanitizer** give false reports in g++ (GCC manual, Instrumentation Options): there they do
   not stop the build. The same sources are built without one.
 - **MSVC has only the address sanitizer**, and it does not work with `/RTC1` of a CMake Debug build: the preset uses
