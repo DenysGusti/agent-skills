@@ -27,8 +27,8 @@ start from the name alone.
 - **A finding of a check is fixed at its cause**, found with a small example first; code is not rewritten until the
   message goes away.
 - **A suppression** (`NOLINT`, `type: ignore`, `noqa`) names its rule and its reason in the same line, and only where the
-  check is wrong about this line. A rule that is wrong everywhere is switched off once, in the configuration, with its
-  reason.
+  check is wrong about this line. In the configuration a single rule is switched off for the smallest path that fits,
+  with its reason; for the whole project only one that finds no mistakes.
 - **A check that looks wrong is reported, not passed by:** stop, say which one, why, and what you propose. No
   `--no-verify`, no skipped or loosened test, no `|| true`: a green check reached that way hides the next real error. "Not
   done, because" is a good result.

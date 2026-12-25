@@ -35,7 +35,7 @@ jobs:
         with:
           node-version: 26
       - name: languages
-        run: sh tests/languages.sh typescript rust
+        run: sh tests/languages.sh python typescript rust
       - name: scripts
         if: runner.os == 'Linux'
         run: |

@@ -92,9 +92,16 @@ the tests:
    reads the file; locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`, and `git blame` then fails on a
    branch without the file). A squash or a rebase gives the commit another hash: enter the one that is on the main
    branch. Open branches will conflict: ask when is a good time.
-2. **The warnings**, reported and not blocking. Group them by rule with counts; read examples of each. A rule that says
-   nothing about this code is switched off once, in the configuration, with its reason. The others are fixed, one rule
-   per commit. A finding that is a bug gets a test.
+2. **The warnings**, reported and not blocking. Group them by rule with counts; read examples of each. Fix them, one rule
+   per commit; a finding that is a bug gets a test. Where the check is wrong, the exception is as small as it can be:
+   - a few places: a suppression with its reason in that line;
+   - many places in one kind of file: single rules, not groups, for the smallest path that fits (tests, but not the
+     helpers they share);
+   - the whole project: only a rule that finds no mistakes (a style the owner decided against, a note about padding or
+     inlining). One that can find a mistake is not switched off everywhere because it is wrong in ten places.
+
+   Then run once with all exceptions off and read what they hide, and plant one mistake for each excepted rule in a file
+   that has no exception: it must be found.
 3. **Only then blocking:** warnings as errors, the checks in the CI.
 
 **Versions are looked up, not remembered,** at the place of the release (the project's own releases page, PyPI, npm): the
@@ -114,6 +121,11 @@ A check that has never failed is not known to work. For each one make it fail on
 - **the tests themselves:** small mistakes in the program, one at a time (a part of a sum left out, a factor 0.99, a
   record not written), built and tested in a clean working tree and undone at once: a mistake that no test finds shows
   what is not tested;
+- **the time of each check:** people and agents skip one that takes minutes. Measure, then make the slow one faster
+  without testing less: parallel, with the cache its tool has (ccache, the build system), slow parts only in the CI or
+  before a push. A cache of your own is the last choice: it keeps only passes, and its key holds everything the result
+  depends on, also the versions of the compiler and the interpreter. Afterwards the same planted mistakes must fail, and
+  a run with an empty cache must pass;
 - C++: a read past the end of an array in a test: the sanitizer build fails;
 - a clean clone in another folder: the commands of the README work as written there; a file that is not in git but needed
   is named in the README, and the program says so when it is missing;

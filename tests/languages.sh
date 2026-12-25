@@ -1,6 +1,7 @@
 #!/bin/sh
 # Builds a small project from the files of a language, as its page says, and breaks each check once: one that does not
-# stop is a failure. usage: sh tests/languages.sh typescript|rust ...     The exit code is the number of failed tests.
+# stop is a failure. The exit code is the number of failed tests.
+# usage: sh tests/languages.sh python|typescript|rust ...
 setup=$(cd "$(dirname "$0")/../skills/project-setup" && pwd) || exit 1
 work=$(mktemp -d) || exit 1
 trap 'cd /; rm -rf "$work"' EXIT
@@ -16,6 +17,60 @@ try() {    # <name> <pass or stop> <text the output must have> <command...>
         printf 'FAILED  %s: %s expected with "%s", %s\n%s\n' "$name" "$expected" "$text" "$got" "$out"
         failed=$((failed + 1))
     fi
+}
+
+python() {
+    uv init --quiet --package --vcs none --author-from none --name demo . || return 1
+    uv add --quiet --dev ruff ty pytest || return 1
+    cp -R "$setup/files/common/." . && cat "$setup/files/python/pyproject.additions.toml" >> pyproject.toml || return 1
+    mkdir tests
+    printf '"""A demo."""\n\n\ndef half(value: float) -> float:\n    """Half of a number."""\n    return value / 2\n' \
+        > src/demo/__init__.py
+    printf '"""Shared."""\n\nimport pytest\n\n\n@pytest.fixture\ndef six() -> float:\n    return 6.0\n' \
+        > tests/conftest.py
+    good='"""Tests."""
+
+import subprocess
+
+from demo import half
+
+
+def test_half(six):
+    password = "made-up"
+    assert half(six) == 3
+    assert len(password) == 7
+    subprocess.run(["git", "--version"], check=True)
+'
+    try_lint() { try "$1" "$2" "$3" uv run --locked ruff check --output-format concise; }
+    printf '%s' "$good" > tests/test_half.py
+    sed 's/^\[project.scripts\]$//; s/^demo = "demo:main"$//' pyproject.toml > new.toml && mv new.toml pyproject.toml
+    uv lock --quiet || return 1
+    try 'python: format' pass '' uv run --locked ruff format --check
+    try_lint 'python: lint, with what is usual in a test' pass ''
+    try 'python: types' pass '' uv run --locked ty check
+    try 'python: test' pass '1 passed' uv run --locked pytest
+    bad() {    # <name> <text> <file> <code>
+        cp "$3" "$work/kept" && printf '\n\n%s\n' "$4" >> "$3"
+        try_lint "python: $1" stop "$2"
+        cp "$work/kept" "$3"
+    }
+    bad 'exec in a test' S102 tests/test_half.py 'def test_exec():
+    exec("x = 1")'
+    bad 'eval in a test' S307 tests/test_half.py 'def test_eval():
+    assert eval("1 + 1") == 2'
+    bad 'a shared helper without types' ANN001 tests/conftest.py 'def double(value) -> float:
+    return 2 * value'
+    bad 'assert in the package' S101 src/demo/__init__.py 'def check(value: float) -> None:
+    """Demo."""
+    assert value > 0'
+    bad 'an except that hides errors' BLE001 src/demo/__init__.py 'def quiet() -> None:
+    """Demo."""
+    try:
+        half(1)
+    except Exception:
+        return'
+    printf '\n\ndef text() -> str:\n    """Demo."""\n    return half(1)\n' >> src/demo/__init__.py
+    try 'python: a wrong type' stop 'invalid-explicit-return' uv run --locked ty check
 }
 
 typescript() {
@@ -137,6 +192,7 @@ pub fn f(a: u8) -> u8 {
 for language in "$@"; do
     mkdir "$work/$language" && cd "$work/$language" || exit 1
     case $language in
+        python) python ;;
         typescript) typescript ;;
         rust) rust ;;
         *) echo "no test for $language"; exit 1 ;;

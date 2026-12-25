@@ -51,6 +51,10 @@ uv lock --upgrade                 # newer versions: its own commit, with all che
 - Old `noqa`: `RUF100` first, it finds those that suppress nothing. Only the rest need a reason.
 - Scripts that run only inside of another program (Blender, QGIS) are no uv project: a `ruff.toml` and `uvx ruff check` in
   the CI, and say in the report that their tests and types are not checked.
+- Exceptions for single rules, not for a group: all of `S` in the tests also hides `exec` and `eval` (S102, S307), and
+  `ANN` for the whole folder leaves `conftest.py` and shared helpers without types.
+- Foreign letters in texts (RUF001 to RUF003): the few that are meant go into `allowed-confusables`; the rule stays on and
+  finds a Cyrillic letter in a name.
 - Types last: `ANN` and `ty` from the modules that others use most. In scripts without types ty finds little.
 - **Read every line that `--fix` changes in a test.** It can leave a test that is always true: `{2, 2, 5} == {2, 5}`
   becomes `{2, 5} == {2, 5}` (B033), two nested `max` become the same call on both sides (PLW3301), and

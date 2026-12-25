@@ -14,14 +14,19 @@ select = [
     "PGH",                # type: ignore and noqa name their rule
 ]
 ignore = [
-    "TRY003",             # a long text in an exception is what helps the reader
+    "TRY003",             # a long text in an exception is what helps the reader: a decision about style, hides no mistake
 ]
 
 [tool.ruff.lint.per-file-ignores]
+# single rules and the smallest path: all of "S" would also hide exec and eval, and helpers are called like any code
 "tests/**" = [
-    "S",                  # assert is how pytest checks; a test calls programs and has made-up passwords
-    "ANN",                # nobody calls a test
+    "S101",               # assert is how pytest checks
     "PLR2004",            # an expected value is a number
+]
+"tests/**/test_*.py" = [
+    "ANN",                # nobody calls a test; conftest.py and helpers keep their types
+    "S105", "S106",       # made-up passwords
+    "S603", "S607",       # a test calls programs, with arguments it wrote itself
 ]
 
 [tool.ty.rules]
