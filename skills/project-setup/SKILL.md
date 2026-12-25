@@ -81,9 +81,10 @@ the tests:
 
 1. **The format.** Run the formatter twice: the second run must change nothing. Commit it alone, then
    `sh scripts/only_format.sh HEAD` (with the path of the skill) must say that only the format changed. Its full hash
-   goes into `.git-blame-ignore-revs` in the next commit (GitHub reads the file;
-   locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`). Open branches will conflict: ask when is a good
-   time.
+   goes into `.git-blame-ignore-revs` in the next commit, so that `git blame` still names who wrote a line (GitHub
+   reads the file; locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`, and `git blame` then fails on a
+   branch without the file). A squash or a rebase gives the commit another hash: enter the one that is on the main
+   branch. Open branches will conflict: ask when is a good time.
 2. **The warnings**, reported and not blocking. Group them by rule with counts; read examples of each. A rule that says
    nothing about this code is switched off once, in the configuration, with its reason. The others are fixed, one rule
    per commit. A finding that is a bug gets a test.
