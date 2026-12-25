@@ -102,8 +102,8 @@ newest stable one, no preview. The language pages have a date; when it is older 
 An action of the CI is pinned to the commit of its newest release:
 `gh api repos/<owner>/<action>/commits/<tag> --jq .sha`, with the version as a comment behind it.
 
-**Limits of this computer** (threads, paths) go into its environment, `CMakeUserPresets.json` or
-`.claude/settings.local.json`, never into a file of the repository.
+**Limits of this computer** (threads, paths) go into its environment or `CMakeUserPresets.json`, never into a file of the
+repository or of one agent.
 
 ## 6. Prove it
 
