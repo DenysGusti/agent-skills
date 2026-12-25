@@ -19,14 +19,14 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: compiler             # rustup is on the runners; it reads rust-toolchain.toml
+      - name: compiler # rustup is on the runners; it reads rust-toolchain.toml
         run: rustup toolchain install
       - name: format
         run: cargo fmt --all --check
-      - name: lints                # --locked: stops when Cargo.lock does not fit Cargo.toml
+      - name: lints # --locked: stops when Cargo.lock does not fit Cargo.toml
         run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
       - name: tests
         run: cargo test --workspace --all-features --locked

@@ -48,7 +48,12 @@ uv lock --upgrade                 # newer versions: its own commit, with all che
   that are installed where it works today, before the old file goes.
 - Format first, then the rules of ruff: `uv run ruff check --statistics` gives the counts. Start with `E`, `F`, `B`, then
   add groups.
-- Types last: `ANN` and `ty` from the modules that others use most.
+- Types last: `ANN` and `ty` from the modules that others use most. In scripts without types ty finds little.
+- **Read every line that `--fix` changes in a test.** It can leave a test that is always true: `{2, 2, 5} == {2, 5}`
+  becomes `{2, 5} == {2, 5}` (B033), two nested `max` become the same call on both sides (PLW3301), and
+  `lambda: run().stdout.strip()` becomes `run().stdout.strip`, which runs once at the definition (PLW0108).
+- `zip` without `strict` (B905): ruff writes `strict=False`, which only hides the question. `strict=True`, and
+  `itertools.pairwise` for neighbours.
 
 ## Rules
 

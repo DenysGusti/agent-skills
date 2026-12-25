@@ -25,7 +25,8 @@ typescript() {
         scripts.lint='oxlint --type-aware --deny-warnings --report-unused-disable-directives'
     npm install --save-dev --save-exact --no-fund --no-audit \
         typescript @types/node@26 oxlint oxlint-tsgolint prettier vitest >/dev/null || return 1
-    cp -R "$setup/files/typescript/." . && mkdir src tests
+    cp -R "$setup/files/common/." . && cp -R "$setup/files/typescript/." . && mkdir src tests
+    try 'typescript: the copied files have the format' pass '' npm run -s format:check
     printf 'export function half(value: number): number {\n  return value / 2;\n}\n' > src/half.ts
     printf 'import { expect, test } from "vitest";\n\nimport { half } from "../src/half.ts";\n\n%s\n' \
         'test("half of a number", () => {

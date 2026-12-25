@@ -19,7 +19,8 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [
-    "S101",               # assert is how pytest checks
+    "S",                  # assert is how pytest checks; a test calls programs and has made-up passwords
+    "ANN",                # nobody calls a test
     "PLR2004",            # an expected value is a number
 ]
 

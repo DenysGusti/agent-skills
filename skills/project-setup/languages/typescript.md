@@ -33,6 +33,9 @@ In git: `package.json`, `package-lock.json`, `.node-version`. In `.gitignore`: `
 `tsconfig.json` is for a program that Node.js runs. With a framework or a bundler start from the file it makes and take
 over the strict options; `module` and `jsx` are its own.
 
+Next.js: its eslint configuration needs TypeScript 6 (see the traps), so eslint stays there. `eslint.config.ts` needs the
+package `jiti`; `postcss.config.ts` is read by Turbopack, not by webpack.
+
 ## Commands
 
 ```sh

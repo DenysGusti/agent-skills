@@ -17,18 +17,18 @@ jobs:
   format:
     runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: format              # one version decides, whatever the computers have
+      - name: format # one version decides, whatever the computers have
         run: |
           git ls-files -z '*.cpp' '*.cc' '*.hpp' '*.h' '*.ixx' '*.cppm' |
               xargs -0 --no-run-if-empty pipx run clang-format==23.1.8 --dry-run -Werror
 
   linux:
-    runs-on: ubuntu-26.04         # its own g++ is 15, g++-16 is a package; CMake and Ninja are there
+    runs-on: ubuntu-26.04 # its own g++ is 15, g++-16 is a package; CMake and Ninja are there
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: g++-16
@@ -44,7 +44,7 @@ jobs:
       matrix:
         preset: [linux-sanitize, linux-threads]
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: g++-16
@@ -55,7 +55,7 @@ jobs:
   windows:
     runs-on: windows-2025
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       # Ninja needs the environment of the compiler: the script of Visual Studio itself, no action of a third party

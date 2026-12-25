@@ -22,17 +22,17 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce   # v7.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .node-version
-      - name: only TypeScript      # a file a tool cannot read as .ts: ':!<path>' behind the list, its reason here
+      - name: only TypeScript # a file a tool cannot read as .ts: ':!<path>' behind the list, its reason here
         run: |
           files=$(git ls-files '*.js' '*.jsx' '*.mjs' '*.cjs')
           [ -z "$files" ] || { printf 'JavaScript, write it as TypeScript:\n%s\n' "$files"; exit 1; }
-      - name: packages             # stops when package-lock.json does not fit package.json
+      - name: packages # stops when package-lock.json does not fit package.json
         run: npm ci
       - name: format
         run: npm run format:check
