@@ -1,0 +1,117 @@
+{
+  "version": 10,
+  "$comment": "The builds of the project, the same in the IDEs, on the command line and in the CI. Limits of one computer (jobs) are in its environment (CMAKE_BUILD_PARALLEL_LEVEL) or in CMakeUserPresets.json, which is not in git.",
+  "cmakeMinimumRequired": { "major": 4, "minor": 0, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}"
+    },
+    {
+      "name": "windows-base",
+      "hidden": true,
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "architecture": { "value": "x64", "strategy": "external" },
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "cl" }
+    },
+    {
+      "name": "linux-base",
+      "hidden": true,
+      "inherits": "base",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "g++-16" }
+    },
+    { "name": "windows-debug", "inherits": "windows-base", "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" } },
+    { "name": "windows-release", "inherits": "windows-base", "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" } },
+    {
+      "name": "windows-sanitize",
+      "displayName": "Windows: memory errors",
+      "inherits": "windows-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "PROJECT_SANITIZER": "address" }
+    },
+    { "name": "linux-debug", "inherits": "linux-base", "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug" } },
+    { "name": "linux-release", "inherits": "linux-base", "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" } },
+    {
+      "name": "linux-sanitize",
+      "displayName": "Linux: memory errors and undefined behaviour",
+      "inherits": "linux-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "PROJECT_SANITIZER": "address,undefined" }
+    },
+    {
+      "name": "linux-threads",
+      "displayName": "Linux: data races",
+      "inherits": "linux-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "PROJECT_SANITIZER": "thread" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "windows-debug", "configurePreset": "windows-debug" },
+    { "name": "windows-release", "configurePreset": "windows-release" },
+    { "name": "windows-sanitize", "configurePreset": "windows-sanitize" },
+    { "name": "linux-debug", "configurePreset": "linux-debug" },
+    { "name": "linux-release", "configurePreset": "linux-release" },
+    { "name": "linux-sanitize", "configurePreset": "linux-sanitize" },
+    { "name": "linux-threads", "configurePreset": "linux-threads" }
+  ],
+  "testPresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "$comment": "no test found is an error, else a build without tests looks like a passed one",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
+    },
+    { "name": "windows-debug", "inherits": "base", "configurePreset": "windows-debug" },
+    { "name": "windows-release", "inherits": "base", "configurePreset": "windows-release" },
+    { "name": "windows-sanitize", "inherits": "base", "configurePreset": "windows-sanitize" },
+    { "name": "linux-debug", "inherits": "base", "configurePreset": "linux-debug" },
+    { "name": "linux-release", "inherits": "base", "configurePreset": "linux-release" },
+    { "name": "linux-sanitize", "inherits": "base", "configurePreset": "linux-sanitize" },
+    { "name": "linux-threads", "inherits": "base", "configurePreset": "linux-threads" }
+  ],
+  "workflowPresets": [
+    {
+      "name": "windows-release",
+      "steps": [
+        { "type": "configure", "name": "windows-release" },
+        { "type": "build", "name": "windows-release" },
+        { "type": "test", "name": "windows-release" }
+      ]
+    },
+    {
+      "name": "windows-sanitize",
+      "steps": [
+        { "type": "configure", "name": "windows-sanitize" },
+        { "type": "build", "name": "windows-sanitize" },
+        { "type": "test", "name": "windows-sanitize" }
+      ]
+    },
+    {
+      "name": "linux-release",
+      "steps": [
+        { "type": "configure", "name": "linux-release" },
+        { "type": "build", "name": "linux-release" },
+        { "type": "test", "name": "linux-release" }
+      ]
+    },
+    {
+      "name": "linux-sanitize",
+      "steps": [
+        { "type": "configure", "name": "linux-sanitize" },
+        { "type": "build", "name": "linux-sanitize" },
+        { "type": "test", "name": "linux-sanitize" }
+      ]
+    },
+    {
+      "name": "linux-threads",
+      "steps": [
+        { "type": "configure", "name": "linux-threads" },
+        { "type": "build", "name": "linux-threads" },
+        { "type": "test", "name": "linux-threads" }
+      ]
+    }
+  ]
+}

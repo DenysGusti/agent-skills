@@ -1,0 +1,32 @@
+# The check of the git hook once more: it judges when a computer has no hooks.
+# An action is pinned to a commit (its version behind it): its owner can move a tag to other code.
+name: changes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          fetch-depth: 0               # the check needs the commit to compare with
+          persist-credentials: false
+      # a pull request against its target; main as a whole: compared with the push before, a fault would be red once and
+      # green after the next push
+      - name: check the changes
+        env:
+          TARGET: ${{ github.base_ref }}
+        run: |
+          if [ -n "$TARGET" ]; then
+              sh tools/check_changes.sh "origin/$TARGET"
+          else
+              sh tools/check_changes.sh --all
+          fi

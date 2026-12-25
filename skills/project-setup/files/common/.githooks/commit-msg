@@ -1,0 +1,10 @@
+#!/bin/sh
+# A commit made by an agent names it as co-author, so a reader of the history knows which changes to read with that in
+# mind. The agents mark the commands they run: Claude Code, Codex, Antigravity. A merge writes its own text.
+agent="$CLAUDECODE$CODEX_THREAD_ID$ANTIGRAVITY_AGENT"
+[ -n "$agent" ] || exit 0
+git rev-parse --quiet --verify MERGE_HEAD >/dev/null && exit 0
+if ! git stripspace --strip-comments < "$1" | grep -qi '^Co-Authored-By: .'; then
+    echo "commit stopped: the Co-Authored-By line of the agent is missing"
+    exit 1
+fi

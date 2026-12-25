@@ -1,0 +1,13 @@
+#!/bin/sh
+# The main branch only moves forward: no force push, no deletion. Others have built on its commits. (A branch rule on
+# the server does the same for everyone; use it too where the plan of the repository has it.)
+while read -r _ local_id remote_ref remote_id; do
+    case $remote_ref in refs/heads/main | refs/heads/master) ;; *) continue ;; esac
+    # an id of zeros only: nothing on that side
+    case $local_id in *[!0]*) ;; *) echo "push stopped: $remote_ref would be deleted"; exit 1 ;; esac
+    case $remote_id in *[!0]*) ;; *) continue ;; esac
+    if ! git merge-base --is-ancestor "$remote_id" "$local_id" 2>/dev/null; then
+        echo "push stopped: $remote_ref on the server has commits this push would remove (fetch, then merge or rebase)"
+        exit 1
+    fi
+done

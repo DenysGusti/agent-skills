@@ -1,0 +1,86 @@
+#!/bin/sh
+# The rules of a change that no compiler or linter checks. The git hook pre-commit runs it on what is staged, the CI on
+# a pull request and on the whole main branch; the same script, so both say the same.
+# usage: tools/check_changes.sh                 what is staged
+#        tools/check_changes.sh <base commit>   what HEAD changed since it left <base commit>
+#        tools/check_changes.sh --all           every file of HEAD
+max_kb=1000            # a larger file: Git LFS, or "<path> allow-large" in .gitattributes with the reason above it
+max_rules=24000        # bytes of AGENTS.md: Antigravity cuts a longer rule file
+
+cd "$(git rev-parse --show-toplevel)" || exit 1
+case $1 in
+    '') set -- --cached ;;
+    --all) set -- "$(git hash-object -t tree /dev/null)" HEAD ;;      # against the empty tree
+    *) base=$(git merge-base "$1" HEAD) || { echo "no common commit of $1 and HEAD (a shallow clone?)"; exit 1; }
+       set -- "$base" HEAD ;;
+esac
+# the options undo what a user's own git settings could change in the output
+changes() { git -c core.quotePath=false diff --no-color --no-ext-diff --no-renames "$@"; }
+failed=0
+report() { printf '%s:\n%s\n' "$1" "$2"; failed=1; }
+
+files=$(changes --name-only --diff-filter=ACMT "$@") || exit 1
+
+private=$(printf '%s\n' "$files" | grep -iE \
+    -e '(^|/)(\.env(\..+)?|credentials\.json|\.netrc|\.pypirc|id_(rsa|dsa|ecdsa|ed25519))$' \
+    -e '\.(p12|pfx|jks|keystore|kdbx)$' \
+    -e '(^|/)(CMakeUserPresets\.json|\.claude/settings\.local\.json|CLAUDE\.local\.md)$' |
+    grep -viE '\.(example|sample|template)$')
+[ -z "$private" ] || report 'secrets or settings of one computer, not for the repository' "$private"
+
+large=$(printf '%s\n' "$files" | while IFS= read -r file; do
+    size=$(git cat-file -s ":$file" 2>/dev/null) || continue          # a submodule has no size
+    [ "$size" -gt $((max_kb * 1000)) ] || continue
+    case $(git check-attr --cached allow-large -- "$file") in *': set') continue ;; esac
+    echo "$file: $((size / 1000)) kB"
+done)
+[ -z "$large" ] || report "files over $max_kb kB (git keeps them for ever, also after they are deleted)" "$large"
+
+# the added lines as <file>:<line>:<text>
+added=$(changes -U0 --src-prefix=a/ --dst-prefix=b/ "$@" | LC_ALL=C tr -d '\r\000' | LC_ALL=C awk '
+    function count(part,   n) { return split(part, n, ",") > 1 ? n[2] : 1 }
+    old + new == 0 && /^\+\+\+ / { file = substr($0, 7); sub(/\t$/, "", file) }
+    old + new == 0 && /^@@ /     { old = count($2); new = count($3); split($3, at, ","); line = substr(at[1], 2); next }
+    old > 0 && /^-/              { old--; next }
+    new > 0 && /^\+/             { new--; print file ":" line++ ":" substr($0, 2) }') || exit 1
+# grep ends with 1 when it finds nothing, with 2 when it could not search: that is no pass
+matching() { printf '%s\n' "$added" | LC_ALL=C grep -E -e "$1" || [ $? -eq 1 ] || echo 'the search itself:failed'; }
+
+# the forms of well-known keys only: this does not replace a scanner of the whole history (gitleaks). The place is
+# printed, not the key: the output of the CI may be public
+keys='-----BEGIN ([A-Z]+ )*PRIVATE KEY|(AKIA|ASIA)[0-9A-Z]{16}|gh[pousr]_[0-9A-Za-z]{36}|github_pat_[0-9A-Za-z_]{40}'
+keys="$keys|sk-(ant|proj)-[0-9A-Za-z_-]{20}|xox[abprs]-[0-9A-Za-z-]{10}|AIza[0-9A-Za-z_-]{35}|glpat-[0-9A-Za-z_-]{20}"
+found=$(matching "$keys" | cut -d: -f1,2)
+[ -z "$found" ] || report 'looks like a key (one that was ever pushed is replaced, not only deleted)' "$found"
+
+conflicts=$(matching '^[^:]*:[0-9]+:(<<<<<<< |>>>>>>> )')
+[ -z "$conflicts" ] || report 'conflict markers' "$conflicts"
+
+# a suppressed warning says why, in the same line, after the name of the rule
+marks='NOLINT(NEXTLINE|BEGIN)?(\([^)]*\))?|clang-format off|# *pragma +warning *\( *disable *:[ 0-9]*\)'
+marks="$marks|# *noqa(: *[A-Z]+[0-9]+([, ]+[A-Z]+[0-9]+)*)?|fmt: *(off|skip)|# *(type|ty|pyright): *ignore(\[[^]]*\])?"
+bare=$(printf '%s\n' "$added" | marks=$marks LC_ALL=C awk '
+    /^[^:]*\.(md|rst|txt):/ { next }
+    match($0, ENVIRON["marks"]) {
+        why = substr($0, RSTART + RLENGTH); gsub(/[^A-Za-z]/, "", why); if (length(why) < 3) print }') || exit 1
+[ -z "$bare" ] || report 'a suppressed warning without its reason in the same line' "$bare"
+
+# without the bit Linux and macOS skip a hook with no more than a hint; a commit on Windows does not set it
+no_bit=$(git ls-files -s .githooks | grep '^100644' | cut -f2)
+[ -z "$no_bit" ] || report 'hooks that are not executable (git update-index --chmod=+x <file>)' "$no_bit"
+
+# counted with the two bytes of a Windows line end
+rules=$(git show :AGENTS.md 2>/dev/null | tr -d '\r' | LC_ALL=C awk '{ n += length($0) + 2 } END { print n + 0 }')
+[ "$rules" -le $max_rules ] || \
+    report 'too long, an agent would read only its start' "AGENTS.md: $rules of $max_rules bytes"
+
+# a skill of the project is written once, in .agents/skills (Codex, Antigravity); Claude Code finds it by a file in
+# .claude/skills with the same head that says where to read on
+head_of() { git show ":$1" 2>/dev/null | tr -d '\r' | awk '/^---$/ { n++; next } n == 1'; }
+pointers=$(git ls-files '.agents/skills/*/SKILL.md' | while IFS= read -r skill; do
+    pointer=".claude/${skill#.agents/}"
+    [ "$(head_of "$skill")" = "$(head_of "$pointer")" ] || echo "$pointer"
+done)
+[ -z "$pointers" ] || report 'missing, or another name or description than in .agents/skills' "$pointers"
+
+exit $failed

@@ -1,0 +1,104 @@
+---
+name: project-setup
+description: Sets up a new or an existing repository so that its rules are checked by programs and not by memory - git, rules for coding agents (AGENTS.md), git hooks, format, warnings as errors, type checker, tests, sanitizers, CI. For C++ and Python. Use it to start a project, to add checks, a formatter, hooks or a CI to one, or to look over its setup. Not for a single script or for a change of the code itself.
+license: MIT
+compatibility: Needs git and a POSIX shell (on Windows the one of Git for Windows); network access to look up versions.
+---
+
+# Project setup
+
+The aim: a rule that a program can check is checked by a program, on every computer, for every author; the rest is a
+short text that everyone reads. Paths below are relative to the folder of this skill.
+
+- `languages/cpp.md`, `languages/python.md`: tools, commands, traps. Read the page of the language before step 5.
+- `files/common/`, `files/cpp/`, `files/python/`: files to copy. Read a file before copying it; adapt it, do not add a
+  second mechanism beside one the project has.
+- `scripts/only_format.sh`: proves that a commit changed only the format.
+
+Another language: say that there is no page for it and do steps 1 to 4 and 6; propose tools, do not guess commands.
+
+## Stop and ask
+
+- before the first commit, when the folder holds private or large files (step 1);
+- before anything is published or pushed, a remote or a repository is created, the history is rewritten;
+- which licence: never choose one for the owner;
+- when the project has another tool for the same job (hooks, formatter, build): keep it or replace it?
+- when a check finds more than a small series of commits can fix: show the counts, propose an order;
+- when a rule here does not fit the project: say which and why. An answer is better than a workaround.
+
+## 1. Look, change nothing
+
+- `git status`, `git log --oneline -20`, the branches and remotes, the files with their sizes, README, build files, CI,
+  hooks (`git config --get core.hooksPath`, `.git/hooks`), rule files of agents, how the tests run and whether they pass
+  now.
+- No git yet: list what must not go into it: keys and passwords, personal data, data and results, files over 1 MB,
+  build folders. Any private or large file: ask first.
+- Report what is there, what is missing, what would change. **In an existing project this report comes first, and the
+  work starts after the answer.**
+
+## 2. Git
+
+- No repository: `git init -b main`, `.gitignore` (the language page has its lines; private and large files by name),
+  `git add -A`, **read `git status` before the commit**, then the first commit.
+- `files/common/.gitattributes` and `.editorconfig`. In an existing project the line ends change:
+  `git add --renormalize .` as its own commit.
+
+## 3. The rules
+
+- `files/common/AGENTS.template.md` becomes `AGENTS.md`; fill every `<...>` and delete what does not apply.
+  `files/common/CLAUDE.template.md` becomes `CLAUDE.md`: one line, `@AGENTS.md`. (The templates have other names so
+  that no agent takes them for rules.)
+- Rules that exist in several files (`CLAUDE.md`, `GEMINI.md`, `.cursorrules`) are merged into `AGENTS.md`;
+  contradictions are shown to the owner.
+- Few rules, each with its reason. What a check enforces is not repeated as a rule. A ban needs a harm that has happened
+  or is likely.
+
+## 4. Hooks and the change check
+
+- Copy `files/common/.githooks/`, `tools/check_changes.sh` and `.github/workflows/changes.yml`. Hook and CI run the same
+  script: a computer without hooks changes nothing about what is accepted.
+- `git config core.hooksPath .githooks` (once per clone: write it into the README), then
+  `git update-index --chmod=+x .githooks/*`, else Linux and macOS skip the hooks.
+- With `core.hooksPath` set, git no longer runs what is in `.git/hooks`: Git LFS and other tools put their hooks there.
+  Look first, and call them from the new hooks.
+- `sh tools/check_changes.sh --all` shows what the whole project has; the CI runs it on the main branch, so old findings
+  are fixed (or marked with their reason) before the workflow goes in. For keys in the old history: a scanner such as
+  gitleaks, always before a private repository becomes public. A key that was pushed is replaced.
+
+## 5. The language
+
+In a new project everything at once. In an existing one in this order, each a commit of its own that builds and passes
+the tests:
+
+1. **The format.** Run the formatter twice: the second run must change nothing. Commit it alone, then
+   `sh scripts/only_format.sh HEAD` (with the path of the skill) must say that only the format changed. Its full hash
+   goes into `.git-blame-ignore-revs` in the next commit (GitHub reads the file;
+   locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`). Open branches will conflict: ask when is a good
+   time.
+2. **The warnings**, reported and not blocking. Group them by rule with counts; read examples of each. A rule that says
+   nothing about this code is switched off once, in the configuration, with its reason. The others are fixed, one rule
+   per commit. A finding that is a bug gets a test.
+3. **Only then blocking:** warnings as errors, the checks in the CI.
+
+**Versions are looked up, not remembered,** at the place of the release (the project's own releases page, PyPI): the
+newest stable one, no preview. The language pages have a date; when it is older than about three months, look up again.
+An action of the CI is pinned to the commit of its newest release:
+`gh api repos/<owner>/<action>/commits/<tag> --jq .sha`, with the version as a comment behind it.
+
+**Limits of this computer** (threads, paths) go into its environment, `CMakeUserPresets.json` or
+`.claude/settings.local.json`, never into a file of the repository.
+
+## 6. Prove it
+
+A check that has never failed is not known to work. For each one make it fail once, see that it stops, undo:
+
+- a file over the limit, a file named `.env`, a suppression without a reason: the commit is stopped;
+- a badly formatted line, a warning, a wrong type, a failing test: each its own check fails;
+- C++: a read past the end of an array in a test: the sanitizer build fails;
+- a clean clone in another folder: the commands of the README work as written there;
+- the CI, once the owner agreed to push: open the run and read it, also that the tests really ran (their number).
+
+## 7. Report
+
+What was changed (commits), what each check showed when it was made to fail, what was **not** checked, what the owner has
+to decide. Versions with the date and the place of the lookup.

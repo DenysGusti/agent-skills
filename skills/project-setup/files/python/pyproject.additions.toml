@@ -1,0 +1,32 @@
+# appended to the pyproject.toml of `uv init`; the versions of the tools come from `uv add --dev` and are in uv.lock
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F", "I",   # errors of style and logic, order of imports
+    "B", "PL", "RUF",     # likely bugs; RUF100 finds a noqa that is no longer needed
+    "UP", "SIM", "C4",    # an older or longer way to write the same
+    "ANN",                # every function has its types, else the type checker sees nothing in it
+    "S", "BLE", "TRY",    # unsafe calls, an except that hides errors
+    "PTH", "T20",         # pathlib; no forgotten print
+    "PGH",                # type: ignore and noqa name their rule
+]
+ignore = [
+    "TRY003",             # a long text in an exception is what helps the reader
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",               # assert is how pytest checks
+    "PLR2004",            # an expected value is a number
+]
+
+[tool.ty.rules]
+all = "error"
+
+[tool.pytest]
+strict = true             # unknown markers and settings, a passing xfail: errors
+filterwarnings = ["error"]
+testpaths = ["tests"]

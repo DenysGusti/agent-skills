@@ -1,0 +1,13 @@
+# lines up to 120; for clang-format 23. The version that judges is the one of the CI (build.yml)
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: Latest
+ColumnLimit: 120
+IndentWidth: 4
+AccessModifierOffset: -4
+# changes more than whitespace: a statement added under an `if` without braces runs always
+InsertBraces: true
+# the order of includes can matter in old code: Never there
+SortIncludes: CaseSensitive
+# comments keep the line breaks their author gave them
+ReflowComments: Never

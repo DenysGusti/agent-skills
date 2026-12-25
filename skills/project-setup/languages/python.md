@@ -1,0 +1,69 @@
+# Python
+
+Checked on 2026-12-25. Look the versions up again when this is older than about three months.
+
+| Tool | Version | Where to look |
+| - | - | - |
+| Python | 3.15.3 | python.org/downloads |
+| uv | 0.14.0 | github.com/astral-sh/uv/releases |
+| ruff | 0.17.8 | pypi.org/project/ruff |
+| ty (types) | 1.5.0 | pypi.org/project/ty |
+| pytest | 9.2.0 | pypi.org/project/pytest |
+
+A project that already uses mypy or pyright without trouble keeps it. mypy is also the choice when a library needs one
+of its plugins.
+
+## A new project
+
+```sh
+uv self update                    # or the package manager uv came with
+uv init --package --vcs none --author-from none --python 3.15 .
+uv add --dev ruff ty pytest
+```
+
+Append `files/python/pyproject.additions.toml` to `pyproject.toml`, copy `files/python/.github/workflows/python.yml`.
+In git: `pyproject.toml`, `uv.lock`, `.python-version`. In `.gitignore`: `.venv/`, `__pycache__/`, `dist/`, `build/`,
+`*.egg-info/`, `.pytest_cache/`, `.ruff_cache/`.
+
+When a needed library has no wheel for the newest Python yet, take the one before it and say so.
+
+## Commands
+
+```sh
+uv sync --locked                  # the environment, exactly as in uv.lock
+uv run --locked ruff format       # --check: only look
+uv run --locked ruff check        # --fix: read the diff afterwards
+uv run --locked ty check
+uv run --locked pytest
+uv lock --upgrade                 # newer versions: its own commit, with all checks
+```
+
+## An existing project
+
+- `requirements.txt`: `uv init --bare`, then `uv add -r requirements.txt`; compare the versions in `uv.lock` with those
+  that are installed where it works today, before the old file goes.
+- Format first, then the rules of ruff: `uv run ruff check --statistics` gives the counts. Start with `E`, `F`, `B`, then
+  add groups.
+- Types last: `ANN` and `ty` from the modules that others use most.
+
+## Rules
+
+- **Run everything with `uv run`**, never the Python that happens to be on the path; no `pip install` into the
+  environment: it would not be in `uv.lock`.
+- **`# ty: ignore[rule]  reason`** and **`# noqa: RULE  reason`**: with the rule and, in the same line, the reason. ruff
+  asks for the rule (`PGH`), ruff and ty report one that is no longer needed, the hook looks for the reason.
+- **`except Exception: pass` is no handling:** a caught error is one the code knows what to do with.
+- **Notebooks** are for looking at results; code that is used twice goes into the package and gets a test. Clear the
+  outputs before a commit when they hold private data.
+
+## Traps
+
+- **`uv init` writes your name and e-mail** from the git settings into `pyproject.toml`: `--author-from none`.
+- **`uv init` takes a Python that is already installed**, not the newest one: give `--python`.
+- **`uv run` without `--locked` updates `uv.lock` silently** when it does not fit `pyproject.toml`; the CI uses `--locked`
+  and stops there.
+- **A function without types is not checked** in what it returns to others: hence the rules `ANN`.
+- **`python -O` removes `assert`:** in the package raise an exception; `assert` is for tests.
+- **ruff format changes more than whitespace** (quotes, commas, brackets): `only_format.sh` compares the syntax trees.
+- **Tests that import from the folder** and not from the installed package miss packaging errors: the `src/` layout of
+  `uv init --package` avoids it.

@@ -1,0 +1,3 @@
+#!/bin/sh
+# switched on once per clone: git config core.hooksPath .githooks
+exec sh tools/check_changes.sh

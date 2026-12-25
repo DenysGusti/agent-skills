@@ -1,0 +1,2 @@
+# LF in every checkout: the files are copied from here into other projects, the shell scripts run only with LF
+* text=auto eol=lf

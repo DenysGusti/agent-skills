@@ -1,0 +1,7 @@
+# text files are stored with LF, whatever the editor writes; each checkout has the line ends of its system
+* text=auto
+# a shell script runs only with LF, a batch file safely only with CRLF
+*.sh text eol=lf
+.githooks/* text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
