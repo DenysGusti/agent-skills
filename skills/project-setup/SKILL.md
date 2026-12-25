@@ -93,7 +93,8 @@ the tests:
    branch without the file). A squash or a rebase gives the commit another hash: enter the one that is on the main
    branch. Open branches will conflict: ask when is a good time.
 2. **The warnings.** All rules on; group the findings by rule with counts and read examples of each. Rules that find real
-   bugs in few places: fix now, one rule per commit, a bug with its test. Where the check is wrong, the exception is as small as it can be:
+   bugs in few places: fix now, one rule per commit, a bug with its test. Where the check is wrong, the exception is as
+   small as it can be:
    - a few places: a suppression with its reason in that line;
    - many places in one kind of file: single rules, not groups, for the smallest path that fits (tests, but not the
      helpers they share);
