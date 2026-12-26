@@ -63,22 +63,34 @@ A helper keeps long outputs out of your context, but pays for its own, and begin
 
 ## 5. The context
 
-- The rule file (`AGENTS.md`) is in every request: only what holds for every task. Anthropic advises under 200 lines.
+- The rule file (`AGENTS.md`) is in every request: only what holds for every task. Claude Code
+  advises under 200 lines for it.
   Work that comes now and then is a skill, which is loaded only when it is needed.
-- A new topic is a new conversation. Before that, write down the state: branch, what is done, what is open, what was
-  decided.
-- Shorten a long conversation between two tasks, not in the middle of one.
-- The cache holds only as long as the beginning stays the same and the break is short (in Claude Code five minutes or
-  one hour). Another model in the middle of a task means that everything is read anew. Choose it at the start.
+- **Between two tasks the conversation is shortened** (`/compact`) or a new one is started; the owner decides which. An
+  agent usually cannot start this itself. So it says so in one line when the moment is good: a piece of work is finished,
+  nothing is running. Not in the middle of a task, and better before a long break than after it.
+- Before that, everything that must stay is in files: decisions and rules in `AGENTS.md`, what is done and what is open in
+  the plan. Then any agent can go on, also another one. A memory that only one agent can read is not the place for it.
+- The cache holds only as long as the beginning stays the same and the break is short (Claude Code: five minutes or one
+  hour). Another model in the middle of a task means that everything is read anew. Choose it at the start.
 - Tools and servers that nobody uses are switched off by the owner. An existing program (`gh`, `psql`) needs no server.
 - Short answers: the result, what was checked, what is open. No repetition of what stands in the file.
 
 ## 6. Measure
 
-Do not guess where the tokens go. Claude Code: `/usage` (parts, hit rate of the cache) and `/context`; the same numbers
-stand in the logs in `~/.claude/projects/`, field `usage` (count each message id once: it is written several times).
-Then change the largest item, and measure again.
+Do not guess where the tokens go. Look, change the largest item, and look again.
 
-Sources, read on 2026-12-26: [costs](https://code.claude.com/docs/en/costs) and
-[prompt caching](https://code.claude.com/docs/en/prompt-caching) of Claude Code. The numbers of the session are one
-measurement of the author. **Not verified:** how Codex and Antigravity charge for the cache and how long they keep it.
+| | Shorten | Size of the context | Use of the account |
+| - | - | - | - |
+| Claude Code | `/compact` | `/context` | `/usage`, also the hit rate of the cache |
+| Codex (CLI) | `/compact` | `/status` | `/usage` |
+| Antigravity (CLI) | `/compact` | `/context` | `/usage` |
+
+Claude Code also writes the numbers of each request into its logs in `~/.claude/projects/`, field `usage` (count each
+message id once: it is written several times).
+
+Sources, read on 2026-12-26: Claude Code on [costs](https://code.claude.com/docs/en/costs) and
+[prompt caching](https://code.claude.com/docs/en/prompt-caching), the commands of
+[Codex](https://learn.chatgpt.com/docs/developer-commands?surface=cli) and
+[Antigravity](https://antigravity.google/docs/slash-commands). The numbers of the session are one measurement of the
+author, with Claude Code. **Not verified:** how Codex and Antigravity charge for the cache and how long they keep it.
