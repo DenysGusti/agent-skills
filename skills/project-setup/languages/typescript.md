@@ -9,6 +9,7 @@ Checked on 2026-12-25. Look the versions up again when this is older than about 
 | oxlint, oxlint-tsgolint (lint with types) | 1.99.0, 7.1.2000 | npmjs.com/package/oxlint |
 | prettier | 3.10.3 | npmjs.com/package/prettier |
 | vitest | 5.1.2 | npmjs.com/package/vitest |
+| playwright (only for a website) | 1.66.1 | npmjs.com/package/playwright |
 
 A project that uses eslint, biome or another package manager without trouble keeps it.
 **TypeScript, no JavaScript written by hand,** in every new project and for every new file: a wrong type is found before
@@ -61,6 +62,28 @@ npm outdated             # newer versions: their own commit, with all checks
 - **`// @ts-expect-error: reason`**, never `@ts-ignore`: it reports itself when it is no longer needed.
   **`// oxlint-disable-next-line rule -- reason`** likewise.
 - **A promise is awaited or handled.** A forgotten one loses its error.
+
+## A website
+
+Only for a site that people outside use, and when its owner wants such a check: propose it, do not build it unasked. Types
+and unit tests do not see a page that is broken in one browser or at one width. Tried with playwright 1.66 on a site of
+about 500 pages.
+
+- **Three engines, not many browsers:** Chromium, WebKit (Safari, in practice every browser on an iPhone), Firefox. One
+  script opens the pages, one variable chooses the engine. `npx playwright install chromium webkit firefox` downloads
+  several hundred MB into the home folder: ask first. In our run each engine named something the others did not: Firefox
+  wrong MathML, WebKit a `ResizeObserver` loop, and only Chromium measures parts that move (`layout-shift`).
+- **Widths:** a phone (360), a desktop, and the width where each wider layout starts, because there its columns have the
+  least space.
+- **What it reports:** errors of the page, a page that scrolls sideways, text that is cut off, parts that move while the
+  page loads. Beside it two or three walks for the most used actions, which click like a user and load the page again.
+- **When:** Chromium before a release; in the CI only when it takes a few minutes, otherwise there one page of each kind.
+  The other engines and widths after a change of the design, of a part that many pages use, or of the framework.
+- **A finding that comes only sometimes** is opened again alone, up to three times. If it goes away, the report calls it
+  unexplained, not passed.
+- **The test is no visitor:** it blocks requests to other hosts (`page.route`), else it fills the owner's statistics.
+- **Not seen by any of this:** a real finger, the keyboard of a phone over a field, a real Safari. The report says whether
+  somebody has opened the site on a real phone.
 
 ## Traps
 
