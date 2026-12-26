@@ -1,12 +1,14 @@
 # agent-skills
 
 Skills for coding agents in the open [SKILL.md format](https://agentskills.io/specification), for Claude Code, Codex and
-Google Antigravity. They set up every project in the same way, and so that programs check it.
+Google Antigravity. They set up every project so that programs check it, research with checkable results, and
+save tokens in long tasks.
 
 | Skill | What it does |
 | - | - |
 | [project-setup](skills/project-setup/SKILL.md) | git, rules for agents, hooks, format, warnings, types, tests, sanitizers, CI, for a new or an existing project in C++, Python, TypeScript or Rust |
 | [research](skills/research/SKILL.md) | research from whole primary sources, with a skeptic and a list of what is not verified |
+| [save-tokens](skills/save-tokens/SKILL.md) | long tasks with fewer steps, shorter outputs and fewer CI minutes, without checking less |
 
 ## Install
 
@@ -29,7 +31,7 @@ it for Claude Code, made once. Linux, macOS:
 
 ```sh
 mkdir -p ~/.agents/skills ~/.claude/skills
-for skill in project-setup research; do
+for skill in project-setup research save-tokens; do
     cp -R ~/agent-skills/skills/$skill ~/.agents/skills/
     ln -s ~/.agents/skills/$skill ~/.claude/skills/$skill
 done
@@ -39,15 +41,15 @@ Windows, in PowerShell (a junction needs no administrator; `ln -s` of Git Bash w
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.agents\skills", "$HOME\.claude\skills" | Out-Null
-foreach ($skill in 'project-setup', 'research') {
+foreach ($skill in 'project-setup', 'research', 'save-tokens') {
     $copy = "$HOME\.agents\skills\$skill"
     Copy-Item -Recurse "$HOME\agent-skills\skills\$skill" $copy
     New-Item -ItemType Junction -Path "$HOME\.claude\skills\$skill" -Target $copy | Out-Null
 }
 ```
 
-To update: `git pull`, delete the two folders in `~/.agents/skills` and copy them again; the links stay. Antigravity (IDE)
-needs the same link in its own folder. Only the newest version of each agent is supported.
+To update: `git pull`, delete the folders of these skills in `~/.agents/skills` and copy them again; the links stay.
+Antigravity (IDE) needs the same link in its own folder. Only the newest version of each agent is supported.
 
 Then ask, for example: "set up this project with the skill project-setup" or "look over the setup of this repository and
 only report".
