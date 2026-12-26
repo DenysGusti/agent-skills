@@ -37,6 +37,8 @@ chmod +x .githooks/*
 git add -A && git update-index --chmod=-x .githooks/pre-push
 try 'a hook without the executable bit' stop '.githooks/pre-push' git commit -qm first
 git update-index --chmod=+x .githooks/pre-commit .githooks/commit-msg .githooks/pre-push
+try 'a template that is not filled in' stop 'not filled in' git commit -qm first
+sed 's/<[A-Z][A-Z]/filled/g' AGENTS.md > filled && mv filled AGENTS.md && git add -A
 try 'the first commit' pass '' git commit -qm first
 
 echo 'int main() { return 0; }' > 'a file.cpp' && git add -A
@@ -67,6 +69,9 @@ try 'a private word' stop 'w.txt:2' git commit -qm word
 if printf '%s' "$out" | grep -qi customer; then out='the word itself is printed'; result 'the word is not printed' pass 1; fi
 printf 'a\nb\n' > w.txt && git add w.txt
 try 'no private word' pass '' git commit -qm word
+printf 'foo(bar\nsecret-customer\n' > private-words.txt && printf 'secret-customer\n' > w.txt && git add w.txt
+try 'a list of private words with a wrong pattern' stop 'wrong pattern' git commit -qm word
+printf 'a\nb\n' > w.txt && git add w.txt
 git add -f private-words.txt
 try 'the list of private words' stop 'private-words.txt' git commit -qm list
 git reset -q && rm private-words.txt

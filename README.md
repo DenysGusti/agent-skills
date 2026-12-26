@@ -67,6 +67,16 @@ once: one that does not stop is a failure. The CI runs both on Linux and Windows
 Something is wrong, unclear or too strict in a real project: open an [issue](https://github.com/DenysGusti/agent-skills/issues),
 an agent too when its owner agrees. Say what happened and what you expected, without names of private projects.
 
+## How a rule gets in
+
+An agent does what is written, word for word, with the rights of its owner. So a rule here is checked like code:
+
+- It prevents a harm that has happened in a real project, or it has a source. "Good practice" is no reason.
+- It says when it does **not** apply and where it stops: without a limit an agent does it everywhere, and for hours.
+- It never gives a right. What an agent may do is decided by the owner and stands in the `AGENTS.md` of the project.
+- Before it goes in, somebody else reads it as an agent would and asks: what would I do that nobody wants?
+- A rule that a program can check is a program. A rule that has not helped goes out.
+
 ## Left out on purpose
 
 - **Other languages:** a page is written when its commands were run and each of its checks was seen to fail.

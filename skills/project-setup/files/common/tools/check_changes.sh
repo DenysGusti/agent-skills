@@ -58,7 +58,8 @@ found=$(matching "$keys" | cut -d: -f1,2)
 # words of this project that must not get in, one pattern per line, in a file that is not in git; the word is not printed
 if [ -s private-words.txt ]; then
     words=$(tr -d '\r' < private-words.txt | grep -v '^$')
-    found=$(printf '%s\n' "$added" | grep -iE -e "$words" | cut -d: -f1,2)
+    hits=$(printf '%s\n' "$added" | grep -iE -e "$words") || [ $? -eq 1 ] || hits='private-words.txt:has a wrong pattern'
+    found=$(printf '%s\n' "$hits" | cut -d: -f1,2)
     [ -z "$found" ] || report 'has a word of private-words.txt' "$found"
 fi
 
@@ -83,6 +84,10 @@ no_bit=$(git ls-files -s .githooks | grep '^100644' | cut -f2)
 rules=$(git show :AGENTS.md 2>/dev/null | tr -d '\r' | LC_ALL=C awk '{ n += length($0) + 2 } END { print n + 0 }')
 [ "$rules" -le $max_rules ] || \
     report 'too long, an agent would read only its start' "AGENTS.md: $rules of $max_rules bytes"
+
+# what was left open in the template, an agent would read as a rule
+open=$(matching '^AGENTS\.md:[0-9]+:.*<[A-Z][A-Z]')
+[ -z "$open" ] || report 'a place of the template that is not filled in yet (a name in <...> is written in small letters)' "$open"
 
 # rules live once in AGENTS.md and skills once in .agents/skills, so every coding agent sees the same thing
 one_agent=$(git ls-files | grep -E '(^|/)(CLAUDE\.md$|GEMINI\.md$|\.cursorrules$|\.windsurfrules$|\.clinerules$|\.claude/skills/|\.cursor/rules/|\.github/copilot-instructions\.md$)')

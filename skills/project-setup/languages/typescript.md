@@ -11,10 +11,9 @@ Checked on 2026-12-25. Look the versions up again when this is older than about 
 | vitest | 5.1.2 | npmjs.com/package/vitest |
 
 A project that uses eslint, biome or another package manager without trouble keeps it.
-
-**No JavaScript written by hand:** a wrong type is found before the program runs, and Node.js runs `.ts` files as they
-are. The CI stops a `.js` file; one that a tool cannot read as `.ts` is named there with its reason. JavaScript that is
-built (`dist/`) is not in git.
+**TypeScript, no JavaScript written by hand,** in every new project and for every new file: a wrong type is found before
+the program runs, and Node.js runs `.ts` files as they are. The CI stops a `.js` file; one that a tool cannot read as
+`.ts` is named there with its reason. JavaScript that is built (`dist/`) is not in git.
 
 ## A new project
 
@@ -32,9 +31,8 @@ In git: `package.json`, `package-lock.json`, `.node-version`. In `.gitignore`: `
 
 `tsconfig.json` is for a program that Node.js runs. With a framework or a bundler start from the file it makes and take
 over the strict options; `module` and `jsx` are its own.
-
-Next.js: its eslint configuration needs TypeScript 6 (see the traps), so eslint stays there. `eslint.config.ts` needs the
-package `jiti`; `postcss.config.ts` is read by Turbopack, not by webpack.
+Next.js: its eslint configuration needs TypeScript 6 (see the traps), so eslint stays there. `eslint.config.ts` needs
+the package `jiti`; `postcss.config.ts` is read by Turbopack, not by webpack.
 
 ## Commands
 
@@ -49,8 +47,10 @@ npm outdated             # newer versions: their own commit, with all checks
 
 ## An existing project
 
-- JavaScript: first `tsconfig.json` with `allowJs`, then file by file `git mv a.js a.ts`, the tests after each step, the
-  files that others import most first. A type that is not known yet is `unknown`, not `any`.
+- JavaScript: propose the move to TypeScript, and start it when the owner has said yes; until then the step of the
+  workflow that stops `.js` files is left out. The move: first `tsconfig.json` with `allowJs`, then file by file `git mv
+  a.js a.ts`, the tests after each step, the files that others import most first. A type that is not known yet is
+  `unknown`, not `any`.
 - The strict options one at a time: `strict`, then `noUncheckedIndexedAccess` (it finds the most), then the others.
 - `npx oxlint --type-aware --format=default` shows the findings with their rules: group them before fixing.
 
@@ -68,8 +68,8 @@ npm outdated             # newer versions: their own commit, with all checks
   needs the old programming interface of the compiler gets version 6 beside it:
   `"typescript": "npm:@typescript/typescript6@..."` and `"@typescript/native": "npm:typescript@7..."`.
 - **Node.js does not check types**, it leaves them out: a program that runs can still fail `npm run types`.
-- **It leaves out only what is a type:** no `enum`, `namespace` or parameter properties; `erasableSyntaxOnly` finds them.
-  Imports name the file with `.ts`.
+- **It leaves out only what is a type:** no `enum`, `namespace` or parameter properties; `erasableSyntaxOnly` finds
+  them. Imports name the file with `.ts`.
 - **`node --test` without any test is a pass**; `vitest run` fails.
 - **`npm install` changes `package-lock.json`**, `npm ci` stops when it does not fit: the CI and the README use `ci`. An
   older npm (seen up to 11.9.0, not with 11.12.1) also removes the `libc` entries from it: an updated Node.js brings a

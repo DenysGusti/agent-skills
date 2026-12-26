@@ -18,8 +18,24 @@ short text that everyone reads. Paths below are relative to the folder of this s
 
 Another language: say that there is no page for it and do steps 1 to 4 and 6; propose tools, do not guess commands.
 
+## How much
+
+As much as the project needs, not everything that is written here.
+
+- **The order of the owner sets the limit.** Asked for a formatter: the formatter, its check and the report, nothing
+  else. Asked only to look: change nothing. What else you notice goes into the report as a proposal.
+- **A small project** (one person, a few files, no release): git, `AGENTS.md` with the commands, format, one linter or
+  the warnings, the tests that exist. Hooks, a CI, sanitizers and frozen findings are proposed, not built.
+- **An existing project keeps** its language, the oldest version it supports, its package manager, its libraries and
+  their versions. Changing one of them is a task of its own that the owner gives.
+- **Outside of the repository nothing is changed without a yes:** no program installed or updated (`uv` and `rustup`
+  also download one by themselves), no global setting, no file in the home folder or in a folder above. Only temporary
+  folders are free, and they are removed afterwards.
+
 ## Stop and ask
 
+- before anything is deleted or overwritten that you did not make, also when git still has it;
+- before the first commit in a project that has a history: may you commit, and on which branch;
 - before the first commit, when the folder holds private or large files (step 1);
 - before anything is published or pushed, a remote or a repository is created, the history is rewritten;
 - which licence: never choose one for the owner;
@@ -34,8 +50,8 @@ Another language: say that there is no page for it and do steps 1 to 4 and 6; pr
   now.
 - No git yet: list what must not go into it: keys and passwords, personal data, data and results, files over 1 MB,
   build folders. Any private or large file: ask first.
-- Report what is there, what is missing, what would change. **In an existing project this report comes first, and the
-  work starts after the answer.**
+- Report what is there, what is missing, what would change. **When files are already there, this report comes first,
+  and the work starts after the answer.**
 
 ## 2. Git
 
@@ -53,11 +69,12 @@ Another language: say that there is no page for it and do steps 1 to 4 and 6; pr
 - `files/common/AGENTS.template.md` becomes `AGENTS.md`; fill every `<...>` and delete what does not apply.
   (The template has another name so that no agent takes it for rules.)
 - No `CLAUDE.md`: Claude Code reads `AGENTS.md` itself since 2.1.277. But one `CLAUDE.md` or `CLAUDE.local.md` in the
-  folder **or above it** and it reads only that one: delete a `CLAUDE.md` that holds just `@AGENTS.md`, look in the
-  folders above, keep personal notes in `~/.claude/CLAUDE.md`. An older version is updated, not supported.
+  folder **or above it** and it reads only that one. In the repository: delete one that holds just `@AGENTS.md`. In a
+  folder above, or with an older Claude Code: tell the owner. The place for personal
+  notes is `~/.claude/CLAUDE.md`; the owner writes them.
 - Nothing for one agent only. A skill of the project is written once, in `.agents/skills/<name>/SKILL.md`: Codex and
-  Antigravity list it themselves, Claude Code does not look there but opens the file when `AGENTS.md` names the skill and
-  says when to read it. So no `.claude/skills` with copies, links or pointers.
+  Antigravity list it themselves, Claude Code does not look there but opens the file when `AGENTS.md` names the skill
+  and says when to read it. So no `.claude/skills` with copies, links or pointers.
 - Rules that exist in several files (`CLAUDE.md`, `GEMINI.md`, `.cursorrules`) are merged into `AGENTS.md`;
   contradictions are shown to the owner.
 - A stricter rule of the project stays (for example: no suppression at all).
@@ -69,10 +86,13 @@ Another language: say that there is no page for it and do steps 1 to 4 and 6; pr
 - Copy from `files/common/`: `.githooks/`, `.github/workflows/changes.yml` (a plain `ls` hides both) and
   `tools/check_changes.sh`. Hook and CI run the same script: a computer without hooks changes nothing about what is
   accepted.
-- `git config core.hooksPath .githooks` (once per clone: write it into the README), then
+- `git config core.hooksPath .githooks` (once per clone: write it into the README), then `git add .githooks` and
   `git update-index --chmod=+x .githooks/*`, else Linux and macOS skip the hooks.
 - With `core.hooksPath` set, git no longer runs what is in `.git/hooks`: Git LFS and other tools put their hooks there.
-  Look first, and call them from the new hooks.
+  Look first, and call them from the new hooks. **With husky or another manager of hooks** do not set it, the next
+  `npm install` sets it back: call `sh tools/check_changes.sh` from its hook.
+- The script stops every commit while a `CLAUDE.md` or another rule file for one agent is in git. When the owner keeps
+  such a file, this check goes out of the script.
 - `sh tools/check_changes.sh --all` shows what the whole project has; the CI runs it on the main branch, so old findings
   are fixed (or marked with their reason) before the workflow goes in. It reads what is staged: `git add .gitattributes`
   before `allow-large` counts. For keys in the old history: a scanner such as
@@ -82,78 +102,67 @@ Another language: say that there is no page for it and do steps 1 to 4 and 6; pr
   `private-words.txt`. The hook reads it, names the file that has one, and stops the list itself from being committed.
 
 ## 5. The language
+In a new project everything that was agreed at once. In an existing one, of what was agreed, in this order, each a
+commit of its own that builds and passes the tests:
 
-In a new project everything at once. In an existing one in this order, each a commit of its own that builds and passes
-the tests:
-
-1. **The format.** Run the formatter twice: the second run must change nothing. Commit it alone, then
-   `sh scripts/only_format.sh HEAD` (with the path of the skill) must say that only the format changed. Its full hash
-   goes into `.git-blame-ignore-revs` in the next commit, so that `git blame` still names who wrote a line (GitHub
-   reads the file; locally `git config blame.ignoreRevsFile .git-blame-ignore-revs`, and `git blame` then fails on a
-   branch without the file). A squash or a rebase gives the commit another hash: enter the one that is on the main
-   branch. Open branches will conflict: ask when is a good time.
-2. **The warnings.** All rules on; group the findings by rule with counts and read examples of each. Rules that find real
-   bugs in few places: fix now, one rule per commit, a bug with its test. Where the check is wrong, the exception is as
-   small as it can be:
+1. **The format.** Open branches will conflict: ask when is a good time. Run the formatter twice: the second run must
+   change nothing. Commit it alone. For C++ and Python `sh scripts/only_format.sh HEAD` (with the path of the skill)
+   must say that only the format changed; formatters of other languages also change quotes and commas, there read the
+   diff and run the tests. Its full hash goes into `.git-blame-ignore-revs` in the next commit, so that `git blame`
+   still names who wrote a line (GitHub reads the file; locally `git config blame.ignoreRevsFile
+   .git-blame-ignore-revs`, and `git blame` then fails on a branch without the file). A squash or a rebase gives the
+   commit another hash: enter the one that is on the main branch.
+2. **The warnings.** All rules on; group the findings by rule with counts and read examples of each. Rules that find
+   real bugs in few places: fix now, one rule per commit, a bug with its test. Where the check is wrong, the exception
+   is as small as it can be:
    - a few places: a suppression with its reason in that line;
    - many places in one kind of file: single rules, not groups, for the smallest path that fits (tests, but not the
      helpers they share);
    - the whole project: only a rule that finds no mistakes (a style the owner decided against, a note about padding or
      inlining). One that can find a mistake is not switched off everywhere because it is wrong in ten places.
-
-   Then run once with all exceptions off and read what they hide, and plant one mistake for each excepted rule in a file
-   that has no exception: it must be found.
-3. **Blocking as soon as possible,** so that no new mistake gets in while the old ones are being fixed. Few findings: fix
-   them all first. Many: freeze the places, not the rules, in one commit, each with a marker such as `baseline 2026-12`,
-   which nobody takes for a checked exception. Then warnings are errors, in the hook or the CI. A tool that cannot freeze
-   places: the rule only reports in the files that have old findings and blocks in all others.
+3. **Blocking as soon as possible,** so that no new mistake gets in while the old ones are being fixed. Few findings:
+   fix them all first. Many: freeze the places, not the rules, in one commit, each with a marker such as `baseline
+   2026-12`, which nobody takes for a checked exception. Then warnings are errors, in the hook or the CI. A tool that
+   cannot freeze places: the rule only reports in the files that have old findings and blocks in all others.
 4. **The frozen places go away,** one rule per commit, likely bugs first, style last; their number only falls. A place
    that turns out to be right gets its real reason instead of the marker.
+**Versions of the tools you add are looked up, not remembered,** at the place of the release (the project's own releases
+page, PyPI, npm): the newest stable one, no preview. The language pages have a date; when it is older than about three
+months, look up again. An action of the CI is pinned to the commit of its newest release: `gh api
+repos/<owner>/<action>/commits/<tag> --jq .sha`, with the version as a comment behind it.
 
-**Versions are looked up, not remembered,** at the place of the release (the project's own releases page, PyPI, npm): the
-newest stable one, no preview. The language pages have a date; when it is older than about three months, look up again.
-An action of the CI is pinned to the commit of its newest release:
-`gh api repos/<owner>/<action>/commits/<tag> --jq .sha`, with the version as a comment behind it.
-
-**Limits and local paths of this computer** (threads, local folders, OS quirks) go into its environment,
-`CMakeUserPresets.json`, `AGENTS.local.md` (gitignored), or user-level rules, never into a tracked file of the
-repository or of one agent.
+**Limits and local paths of this computer** (threads, local folders, OS quirks) go into its environment
+or `CMakeUserPresets.json`, never into a file in git.
 
 **Two or more stacks in one repository** (e.g. `frontend/` and `backend/`): add one small runner at the root (such as
 `tools/dev.py check` / `format`) that runs every stack in order, so agents do not guess working directories or
 environment variables.
 
 ## 6. Prove it
-
-A check that has never failed is not known to work. For each one make it fail once, see that it stops, undo. When a
-planted mistake is missed, look at the plant first: it may change nothing that is checked. A rule with a
-number: the check uses the same number, not one near it.
+A check that has never failed is not known to work. Make each one **that you added or changed** fail once, see that it
+stops, undo; in a copy (`git worktree` in a temporary folder), not in the files of the owner. From the list below only
+what this project has. When a planted mistake is missed, look at the plant first: it may change nothing that is checked.
+A rule with a number: the check uses the same number, not one near it.
 
 - a file over the limit, a file named `.env`, a suppression without a reason: the commit is stopped;
 - a badly formatted line, a warning, a wrong type, a failing test: each its own check fails;
-- **the tests themselves:** small mistakes in the program, one at a time (a part of a sum left out, a factor 0.99, a
-  record not written), built and tested in a clean working tree and undone at once: a mistake that no test finds shows
-  what is not tested;
-- **the time of each check:** people and agents skip one that takes minutes. Measure, then make the slow one faster
-  without testing less: parallel, with the cache its tool has (ccache, the build system), slow parts only in the CI or
-  before a push. A cache of your own is the last choice: it keeps only passes, and its key holds everything the result
-  depends on, also the versions of the compiler and the interpreter. Afterwards the same planted mistakes must fail, and
-  a run with an empty cache must pass;
+- **the tests themselves,** when tests are part of the order: three to five small mistakes in the most important code,
+  one at a time (a part of a sum left out, a factor 0.99, a record not written), and undone at once: a mistake that no
+  test finds shows what is not tested;
+- **the time of each check:** people and agents skip one that takes minutes. Measure. Only one that disturbs the daily
+  work (more than about a minute before a commit) is made faster, without testing less: parallel, with the cache its
+  tool has (ccache, the build system), slow parts only in the CI or before a push. A cache of your own needs a yes: it
+  keeps only passes, its key holds everything the result depends on, also the versions of the compiler and the
+  interpreter, and afterwards the same planted mistakes must fail;
 - C++: a read past the end of an array in a test: the sanitizer build fails;
-- a clean clone in another folder: the commands of the README work as written there; a file that is not in git but needed
-  is named in the README, and the program says so when it is missing;
+- a clean clone in another folder: the commands of the README work as written there; a file that is not in git but
+  needed is named in the README, and the program says so when it is missing;
 - tests that need such a file cannot run in the CI: they are skipped there with that reason, and `AGENTS.md` names them
   under "nobody but the author", to run before a push;
 - the CI, once the owner agreed to push: open the run and read it, also that the tests really ran (their number).
-
-**Equal outputs prove only what the cases reach.** When a change is meant to change results and the comparison with the old
-ones shows no difference, the cases do not reach it: add one that does, before calling the change correct.
+**Equal outputs prove only what the cases reach.** When a change is meant to change results and the comparison with the
+old ones shows no difference, the cases do not reach it: add one that does, before calling the change correct.
 
 ## 7. Report
-
-What was changed (commits), what each check showed when it was made to fail, what was **not** checked, what the owner has
-to decide. Versions with the date and the place of the lookup.
-
-**And about this skill:** what was wrong or unclear, what you had to work out yourself, which check cost more than it
-gave, which one found something real. Say it to the owner; with their yes it becomes an issue at
-https://github.com/DenysGusti/agent-skills/issues. That page is public: no names of the project, of people or of files.
+What was changed (commits), what each check showed when it was made to fail, what was **not** checked, what the owner
+has to decide. Versions with the date and the place of the lookup.
