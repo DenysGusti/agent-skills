@@ -24,7 +24,7 @@ files=$(changes --name-only --diff-filter=ACMT "$@") || exit 1
 private=$(printf '%s\n' "$files" | grep -iE \
     -e '(^|/)(\.env(\..+)?|credentials\.json|\.netrc|\.pypirc|id_(rsa|dsa|ecdsa|ed25519))$' \
     -e '\.(p12|pfx|jks|keystore|kdbx)$' \
-    -e '(^|/)(private-words\.txt|CMakeUserPresets\.json|\.claude/settings\.local\.json|CLAUDE\.local\.md)$' |
+    -e '(^|/)(private-words\.txt|CMakeUserPresets\.json|\.claude/settings\.local\.json|CLAUDE\.local\.md|AGENTS\.local\.md)$' |
     grep -viE '\.(example|sample|template)$')
 [ -z "$private" ] || report 'secrets or settings of one computer, not for the repository' "$private"
 
@@ -84,8 +84,8 @@ rules=$(git show :AGENTS.md 2>/dev/null | tr -d '\r' | LC_ALL=C awk '{ n += leng
 [ "$rules" -le $max_rules ] || \
     report 'too long, an agent would read only its start' "AGENTS.md: $rules of $max_rules bytes"
 
-# with a CLAUDE.md Claude Code no longer reads AGENTS.md; a skill is written once, in .agents/skills
-one_agent=$(git ls-files | grep -E '(^|/)(CLAUDE\.md$|\.claude/skills/)')
+# rules live once in AGENTS.md and skills once in .agents/skills, so every coding agent sees the same thing
+one_agent=$(git ls-files | grep -E '(^|/)(CLAUDE\.md$|GEMINI\.md$|\.cursorrules$|\.windsurfrules$|\.clinerules$|\.claude/skills/|\.cursor/rules/|\.github/copilot-instructions\.md$)')
 [ -z "$one_agent" ] || report 'for one agent only (rules: AGENTS.md, skills: .agents/skills)' "$one_agent"
 # Claude Code does not look into .agents/skills: it finds a skill by its name in AGENTS.md
 unnamed=$(git ls-files '.agents/skills/*/SKILL.md' | cut -d/ -f3 | while IFS= read -r skill; do

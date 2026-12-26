@@ -76,3 +76,5 @@ npm outdated             # newer versions: their own commit, with all checks
   newer npm.
 - **`exactOptionalPropertyTypes`** can be at odds with the types of older libraries: then switch off this one, with the
   reason, not `strict`.
+- **Prettier in a subfolder (e.g. `frontend/`):** Prettier reads `.gitignore` only in its own folder, not at the root of
+  the repository. List build and cache folders (`.next/`, `out/`, `.cache/`) in `<subfolder>/.prettierignore`.

@@ -1,10 +1,17 @@
 #!/bin/sh
 # A commit made by an agent names it as co-author, so a reader of the history knows which changes to read with that in
-# mind. The agents mark the commands they run: Claude Code, Codex, Antigravity. A merge writes its own text.
-agent="$CLAUDECODE$CODEX_THREAD_ID$ANTIGRAVITY_AGENT"
+# mind. The agents mark the commands they run: Claude Code, Codex, Antigravity, Cursor, Copilot in VS Code (AI_AGENT,
+# which others use too, and COPILOT_AGENT) and Copilot CLI. A merge writes its own text.
+agent="$CLAUDECODE$CODEX_THREAD_ID$ANTIGRAVITY_AGENT$CURSOR_AGENT$AI_AGENT$COPILOT_AGENT$COPILOT_CLI"
 [ -n "$agent" ] || exit 0
 git rev-parse --quiet --verify MERGE_HEAD >/dev/null && exit 0
-if ! git stripspace --strip-comments < "$1" | grep -qi '^Co-Authored-By: .'; then
+msg=$(git stripspace --strip-comments < "$1")
+if ! printf '%s\n' "$msg" | grep -qi '^Co-Authored-By: .'; then
     echo "commit stopped: the Co-Authored-By line of the agent is missing"
+    exit 1
+fi
+# `<name>@users.noreply.github.com` without a numeric user ID can match a random GitHub user.
+if printf '%s\n' "$msg" | grep -qiE '^Co-Authored-By:.*<[A-Za-z][^@+]*@users\.noreply\.github\.com>'; then
+    echo "commit stopped: do not use <name>@users.noreply.github.com without a verified numeric ID"
     exit 1
 fi

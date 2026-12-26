@@ -8,7 +8,7 @@ trap 'cd /; rm -rf "$work"' EXIT
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=test@example.org
 export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.org
-unset CLAUDECODE CODEX_THREAD_ID ANTIGRAVITY_AGENT
+unset CLAUDECODE CODEX_THREAD_ID ANTIGRAVITY_AGENT CURSOR_AGENT AI_AGENT COPILOT_AGENT COPILOT_CLI
 failed=0
 
 result() {    # <name> <expected: pass or stop> <exit code> [<text the output must have>]
@@ -102,6 +102,12 @@ undo
 mkdir -p sub && echo 'other rules' > sub/CLAUDE.md && git add -A
 try 'rules for one agent only' stop 'sub/CLAUDE.md' git commit -qm claude
 undo
+echo 'other rules' > GEMINI.md && git add -A
+try 'vendor rules file (GEMINI.md)' stop 'GEMINI.md' git commit -qm gemini
+undo
+echo 'local notes' > AGENTS.local.md && git add -A
+try 'local agent notes' stop 'AGENTS.local.md' git commit -qm local
+undo
 awk 'BEGIN { for (i = 0; i < 400; i++) print "a rule that is much too long for the file of the rules and says little" }' \
     >> AGENTS.md && git add -A
 try 'too long rules' stop 'AGENTS.md' git commit -qm rules
@@ -109,6 +115,10 @@ undo
 
 try 'an agent without the co-author line' stop 'Co-Authored-By' \
     env CLAUDECODE=1 git commit -q --allow-empty -m agent
+try 'an agent with an unverified github noreply address' stop 'numeric ID' \
+    env CLAUDECODE=1 git commit -q --allow-empty -m agent -m 'Co-Authored-By: An Agent <agent@users.noreply.github.com>'
+try 'an agent with a verified github bot noreply address' pass '' \
+    env CLAUDECODE=1 git commit -q --allow-empty -m agent -m 'Co-Authored-By: Copilot <223556219+Copilot@users.noreply.github.com>'
 try 'an agent with it' pass '' \
     env CLAUDECODE=1 git commit -q --allow-empty -m agent -m 'Co-Authored-By: An Agent <agent@example.org>'
 

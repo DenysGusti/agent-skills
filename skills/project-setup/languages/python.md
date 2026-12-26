@@ -86,3 +86,5 @@ uv lock --upgrade                 # newer versions: its own commit, with all che
 - **ruff format changes more than whitespace** (quotes, commas, brackets): `only_format.sh` compares the syntax trees.
 - **Tests that import from the folder** and not from the installed package miss packaging errors: the `src/` layout of
   `uv init --package` avoids it.
+- **Nested `uv run` across two Python projects** (e.g. root and `backend/`): the outer `uv run` sets `VIRTUAL_ENV`, so
+  the inner one warns that it does not match. Remove `VIRTUAL_ENV` from the child environment in a runner script.

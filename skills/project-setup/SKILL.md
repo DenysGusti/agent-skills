@@ -115,8 +115,13 @@ newest stable one, no preview. The language pages have a date; when it is older 
 An action of the CI is pinned to the commit of its newest release:
 `gh api repos/<owner>/<action>/commits/<tag> --jq .sha`, with the version as a comment behind it.
 
-**Limits of this computer** (threads, paths) go into its environment or `CMakeUserPresets.json`, never into a file of the
+**Limits and local paths of this computer** (threads, local folders, OS quirks) go into its environment,
+`CMakeUserPresets.json`, `AGENTS.local.md` (gitignored), or user-level rules, never into a tracked file of the
 repository or of one agent.
+
+**Two or more stacks in one repository** (e.g. `frontend/` and `backend/`): add one small runner at the root (such as
+`tools/dev.py check` / `format`) that runs every stack in order, so agents do not guess working directories or
+environment variables.
 
 ## 6. Prove it
 
