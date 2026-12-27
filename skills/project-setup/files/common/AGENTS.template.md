@@ -45,6 +45,9 @@ start from the name alone.
   proposal that is not in the code yet has no letter. The text says first what happens today, then gives the options in
   one table: what each does, its effect, how to choose it. While a choice is open, it is a draft: people merge what they
   agree with, also when the text says "not yet".
+- **A repair is proved with the complaint itself:** first a measurement or a test that shows the mistake in the old version,
+  then the same one without it in the new version. A list of complaints is gone through one by one: a repair of the first
+  is no answer to the others.
 - **A finding of a check is fixed at its cause**, found with a small example first; code is not rewritten until the
   message goes away.
 - **A suppression** (`NOLINT`, `type: ignore`, `noqa`) names its rule and its reason in the same line, and only where

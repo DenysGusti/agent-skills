@@ -81,6 +81,13 @@ about 500 pages.
   width, in the states that the change touches (empty, signed in, error). On a local copy with an invented account,
   pictures in a temporary folder. A test finds only what somebody thought of, not a large empty box. Repair what your
   change has caused; what was there before goes into the report.
+- **What flickers is seen only frame by frame.** The end state and a check of `layout-shift` miss a text that is wrong for
+  100 ms. In Chromium `Page.startScreencast` (`everyNthFrame: 1`) saves the pictures that were painted after loading
+  again, on a slowed connection; look at the first ones. In a finished page the part that depends on the user (name, points) is the
+  usual cause.
+- **What waits for the server without need:** delay every answer by the same time (`page.route`, for example 400 ms) and
+  write down when each request starts. Requests that start one after the other although they do not need each other are the
+  reason why a page is slow only on a phone.
 - **When:** Chromium before a release; in the CI only when it takes a few minutes, otherwise there one page of each kind.
   The other engines and widths after a change of the design, of a part that many pages use, or of the framework.
 - **A finding that comes only sometimes** is opened again alone, up to three times. If it goes away, the report calls it

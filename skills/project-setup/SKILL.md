@@ -126,6 +126,11 @@ commit of its own that builds and passes the tests:
    cannot freeze places: the rule only reports in the files that have old findings and blocks in all others.
 4. **The frozen places go away,** one rule per commit, likely bugs first, style last; their number only falls. A place
    that turns out to be right gets its real reason instead of the marker.
+
+Old exceptions that many files share usually have one cause: a small typed helper for it takes them all away, better than the
+same change in each file. When tests are rewritten for this, compare before and after how many comparisons (`assert`,
+`expect`) each file has and read those that changed: a test that became weaker stays green.
+
 **Versions of the tools you add are looked up, not remembered,** at the place of the release (the project's own releases
 page, PyPI, npm): the newest stable one, no preview. The language pages have a date; when it is older than about three
 months, look up again. An action of the CI is pinned to the commit of its newest release: `gh api

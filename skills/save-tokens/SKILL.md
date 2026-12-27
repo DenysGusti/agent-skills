@@ -76,6 +76,8 @@ A helper keeps long outputs out of your context, but pays for its own, and begin
   finished, nothing is running. Not in the middle of a task, and better before a long break than after it.
 - Before that, what is done, decided and open is in the plan of the project. A new rule for `AGENTS.md` is proposed to
   the owner. Then any agent can go on, also another one. A memory that only one agent can read is not the place for it.
+- **A limit of the account can stop the work at any place.** What was asked in the meantime has no answer then. When it goes
+  on: look which requests are still open, name them, and check what the last command really did before it is run again.
 - The cache holds only as long as the beginning stays the same and the break is short (Claude Code: five minutes or one
   hour). Another model in the middle of a task means that everything is read anew. Choose it at the start.
 - Tools and servers that nobody uses are switched off by the owner. An existing program (`gh`, `psql`) needs no server.
