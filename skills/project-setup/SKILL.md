@@ -138,6 +138,13 @@ or `CMakeUserPresets.json`, never into a file in git.
 `tools/dev.py check` / `format`) that runs every stack in order, so agents do not guess working directories or
 environment variables.
 
+**A deploy, only when the owner has ordered work on it;** otherwise propose it in the report. Not where the host already goes
+back by itself. The version that ran last stays on the server, stopped or running, until the new one has answered a request
+that only reads (with a database: one that needs it). Without an answer the old one starts again. Only the program goes
+back, never the data: no migration is undone and no backup is loaded without a yes. So a change of the database only adds;
+one that cannot is asked about first. Afterwards one older version is kept, and only older ones of this project are
+removed. A pause of some seconds is fine for a small site: no second server and no cluster without a yes.
+
 ## 6. Prove it
 A check that has never failed is not known to work. Make each one **that you added or changed** fail once, see that it
 stops, undo; in a copy (`git worktree` in a temporary folder), not in the files of the owner. From the list below only
@@ -155,6 +162,7 @@ A rule with a number: the check uses the same number, not one near it.
   keeps only passes, its key holds everything the result depends on, also the versions of the compiler and the
   interpreter, and afterwards the same planted mistakes must fail;
 - C++: a read past the end of an array in a test: the sanitizer build fails;
+- a deploy: a version that does not start, on a copy with invented data: the old one answers again;
 - a clean clone in another folder: the commands of the README work as written there; a file that is not in git but
   needed is named in the README, and the program says so when it is missing;
 - tests that need such a file cannot run in the CI: they are skipped there with that reason, and `AGENTS.md` names them

@@ -39,6 +39,9 @@ The result is an answer someone can act on and check. A wrong statement in a sur
   another unit or another definition, and not the effect.
 - What can be tried cheaply is tried: a small run says more than three articles. Give the command and the version. In a
   folder of its own; a program from the net is installed or started only when the owner agrees.
+- A "known problem" from memory ("this browser cannot do it") is no reason against a solution until it was tried, or its
+  report was read, for the oldest and the newest version that the project supports. Say what was tried: a similar program
+  (WebKit for Safari) is a hint, no proof. Neither possible: it is marked **assumed**.
 - A source that is cited was opened. No reference from memory: a title that sounds right may not exist.
 
 ## 4. The skeptic

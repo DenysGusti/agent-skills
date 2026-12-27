@@ -77,6 +77,10 @@ about 500 pages.
   least space.
 - **What it reports:** errors of the page, a page that scrolls sideways, text that is cut off, parts that move while the
   page loads. Beside it two or three walks for the most used actions, which click like a user and load the page again.
+- **Look at pictures too,** after a change that can be seen: one page of each kind that changed, at a phone and a desktop
+  width, in the states that the change touches (empty, signed in, error). On a local copy with an invented account,
+  pictures in a temporary folder. A test finds only what somebody thought of, not a large empty box. Repair what your
+  change has caused; what was there before goes into the report.
 - **When:** Chromium before a release; in the CI only when it takes a few minutes, otherwise there one page of each kind.
   The other engines and widths after a change of the design, of a part that many pages use, or of the framework.
 - **A finding that comes only sometimes** is opened again alone, up to three times. If it goes away, the report calls it
