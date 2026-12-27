@@ -44,7 +44,8 @@ start from the name alone.
 - **What is offered for a merge is what it says.** The code of a pull request is option A, so merging it means A; a
   proposal that is not in the code yet has no letter. The text says first what happens today, then gives the options in
   one table: what each does, its effect, how to choose it. While a choice is open, it is a draft: people merge what they
-  agree with, also when the text says "not yet".
+  agree with, also when the text says "not yet". What was checked is the commit that is offered, with the main branch of
+  today; after a change of one of them it is checked again.
 - **A repair is proved with the complaint itself:** first a measurement or a test that shows the mistake in the old version,
   then the same one without it in the new version. A list of complaints is gone through one by one: a repair of the first
   is no answer to the others.

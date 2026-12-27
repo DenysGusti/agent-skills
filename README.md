@@ -1,13 +1,14 @@
 # agent-skills
 
 Skills for coding agents in the open [SKILL.md format](https://agentskills.io/specification), for Claude Code, Codex and
-Google Antigravity. They set up every project so that programs check it, research with checkable results, and
-save tokens in long tasks.
+Google Antigravity. They set up every project so that programs check it, research with checkable results, prove
+that a program still calculates the same, and save tokens in long tasks.
 
 | Skill | What it does |
 | - | - |
 | [project-setup](skills/project-setup/SKILL.md) | git, rules for agents, hooks, format, warnings, types, tests, sanitizers, CI, for a new or an existing project in C++, Python, TypeScript or Rust |
 | [research](skills/research/SKILL.md) | research from whole primary sources, with a skeptic and a list of what is not verified |
+| [same-results](skills/same-results/SKILL.md) | after a refactoring, a port, a merge or a new compiler: proof that the results are the same, or that only the intended ones changed |
 | [save-tokens](skills/save-tokens/SKILL.md) | long tasks with fewer steps, shorter outputs and fewer CI minutes, without checking less |
 
 ## Install
@@ -31,7 +32,7 @@ it for Claude Code, made once. Linux, macOS:
 
 ```sh
 mkdir -p ~/.agents/skills ~/.claude/skills
-for skill in project-setup research save-tokens; do
+for skill in project-setup research same-results save-tokens; do
     cp -R ~/agent-skills/skills/$skill ~/.agents/skills/
     ln -s ~/.agents/skills/$skill ~/.claude/skills/$skill
 done
@@ -41,7 +42,7 @@ Windows, in PowerShell (a junction needs no administrator; `ln -s` of Git Bash w
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.agents\skills", "$HOME\.claude\skills" | Out-Null
-foreach ($skill in 'project-setup', 'research', 'save-tokens') {
+foreach ($skill in 'project-setup', 'research', 'same-results', 'save-tokens') {
     $copy = "$HOME\.agents\skills\$skill"
     Copy-Item -Recurse "$HOME\agent-skills\skills\$skill" $copy
     New-Item -ItemType Junction -Path "$HOME\.claude\skills\$skill" -Target $copy | Out-Null
