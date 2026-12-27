@@ -39,6 +39,12 @@ start from the name alone.
 
 - **Done means the result was looked at:** the output opened, the number compared, the page seen. A command that ended
   without an error is not a result. What was not checked is named in the report.
+- **A result names its cases in the same sentence:** "equal in 3 of 28 regions", not "equal". A change is checked
+  wherever it can act before it is offered to others; numbers from a part of the cases are not presented as the whole.
+- **What is offered for a merge is what it says.** The code of a pull request is option A, so merging it means A; a
+  proposal that is not in the code yet has no letter. The text says first what happens today, then gives the options in
+  one table: what each does, its effect, how to choose it. While a choice is open, it is a draft: people merge what they
+  agree with, also when the text says "not yet".
 - **A finding of a check is fixed at its cause**, found with a small example first; code is not rewritten until the
   message goes away.
 - **A suppression** (`NOLINT`, `type: ignore`, `noqa`) names its rule and its reason in the same line, and only where
