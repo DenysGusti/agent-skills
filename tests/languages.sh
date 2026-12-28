@@ -1,7 +1,7 @@
 #!/bin/sh
 # Builds a small project from the files of a language, as its page says, and breaks each check once: one that does not
 # stop is a failure. The exit code is the number of failed tests.
-# usage: sh tests/languages.sh python|typescript|rust ...
+# usage: sh tests/languages.sh python|typescript|rust|cpp ...     cpp only on Linux: g++-16, CMake, Ninja
 setup=$(cd "$(dirname "$0")/../skills/project-setup" && pwd) || exit 1
 work=$(mktemp -d) || exit 1
 trap 'cd /; rm -rf "$work"' EXIT
@@ -189,12 +189,61 @@ pub fn f(a: u8) -> u8 {
     try 'rust: bad format' stop 'Diff in' cargo fmt --check
 }
 
+cpp() {
+    cp -R "$setup/files/common/." . && cp -R "$setup/files/cpp/." . || return 1
+    cat > CMakeLists.txt << 'END'
+cmake_minimum_required(VERSION 4.0)
+project(demo CXX)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+include(cmake/checks.cmake)
+enable_testing()
+add_executable(demo main.cpp)
+add_test(NAME demo COMMAND demo)
+END
+    printf '#pragma once\n\nconstexpr int half(int value) {\n    return value / 2;\n}\n' > half.hpp
+    good='#include "half.hpp"
+
+int main() {
+    const int three = half(6);
+    return three == 3 ? 0 : 1;
+}
+'
+    printf '%s' "$good" > main.cpp
+    try_lint() { try "$1" "$2" "$3" uvx clang-tidy==23.1.8 --quiet -p build/linux-lint main.cpp; }
+    try 'cpp: build and test' pass '100% tests passed' cmake --workflow --preset linux-release
+    cmake --preset linux-lint > /dev/null || return 1
+    try_lint 'cpp: lint' pass ''
+    bad() {    # <name> <text> <file> <code before the main function>
+        cp "$3" "$work/kept" && printf '%s\n' "$4" >> "$3"
+        try_lint "cpp: $1" stop "$2"
+        cp "$work/kept" "$3"
+    }
+    bad 'a variable that never changes' misc-const-correctness main.cpp 'int twice(int a) {
+    int b = a + a;
+    return b;
+}'
+    bad 'a use after the move' bugprone-use-after-move main.cpp '#include <string>
+#include <utility>
+std::size_t length(std::string a) {
+    const std::string b = std::move(a);
+    return a.size() + b.size();
+}'
+    bad 'a division by zero in a header' 'division by zero' half.hpp 'inline int bad(int a) {
+    const int zero = 0;
+    return a / zero;
+}'
+    bad 'a global variable' avoid-non-const-global-variables main.cpp 'int counter = 0;'
+}
+
 for language in "$@"; do
     mkdir "$work/$language" && cd "$work/$language" || exit 1
     case $language in
         python) python ;;
         typescript) typescript ;;
         rust) rust ;;
+        cpp) cpp ;;
         *) echo "no test for $language"; exit 1 ;;
     esac || { echo "FAILED  $language: the project could not be made"; failed=$((failed + 1)); }
 done

@@ -36,6 +36,20 @@ jobs:
       - name: configure, build, test
         run: cmake --workflow --preset linux-release
 
+  lint:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: g++-16
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends g++-16
+      - name: clang-tidy
+        run: |
+          cmake --preset linux-lint
+          git ls-files -z '*.cpp' '*.cc' |
+              xargs -0 --no-run-if-empty pipx run clang-tidy==23.1.8 --quiet -p build/linux-lint
+
   sanitize:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-26.04

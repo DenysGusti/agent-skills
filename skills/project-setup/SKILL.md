@@ -127,6 +127,13 @@ commit of its own that builds and passes the tests:
 4. **The frozen places go away,** one rule per commit, likely bugs first, style last; their number only falls. A place
    that turns out to be right gets its real reason instead of the marker.
 
+**The scripts and workflows too:** `uvx --from shellcheck-py==0.12.0.1 shellcheck` over the shell scripts and hooks,
+`uvx --from actionlint-py==1.7.12.25 actionlint` over the workflows (it may not know the newest runners yet: `-ignore`
+with that one message). They find what is otherwise seen only in a run of the CI.
+
+**After the linter is in,** the rules it checks leave `AGENTS.md`; what no program can judge stays there. Code is not made
+worse to please a rule: then the rule is left out for the whole project, with its reason in the configuration.
+
 Old exceptions that many files share usually have one cause: a small typed helper for it takes them all away, better than the
 same change in each file. When tests are rewritten for this, compare before and after how many comparisons (`assert`,
 `expect`) each file has and read those that changed: a test that became weaker stays green.

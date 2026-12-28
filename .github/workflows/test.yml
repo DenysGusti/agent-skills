@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-26.04, windows-latest]
     runs-on: ${{ matrix.os }}
     defaults:
       run:
@@ -36,7 +36,14 @@ jobs:
           node-version: 26
       - name: languages
         run: sh tests/languages.sh python typescript rust
+      - name: C++
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends g++-16 ninja-build
+          sh tests/languages.sh cpp
       - name: scripts
         if: runner.os == 'Linux'
         run: |
           git ls-files -z '*.sh' '*/.githooks/*' | xargs -0 shellcheck -s sh
+          git ls-files -z '*/workflows/*.yml' |
+              xargs -0 uvx --from actionlint-py==1.7.12.25 actionlint -ignore 'label "ubuntu-26.04" is unknown'

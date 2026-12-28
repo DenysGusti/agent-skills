@@ -4,6 +4,14 @@
 
 set(PROJECT_SANITIZER "" CACHE STRING "test builds: address (MSVC), address,undefined or thread (g++); empty: none")
 
+# compile_commands.json for clang-tidy, which does not know the warnings and the module options of g++
+option(PROJECT_LINT "configure for clang-tidy (preset linux-lint)" OFF)
+if (PROJECT_LINT)
+    set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+    set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+    return()
+endif ()
+
 # Every warning, less those that say nothing about the code, each with its reason; one is left out here for the whole
 # project, never in a single place. A warning stops the build. Not with a sanitizer: the code it adds makes g++ report
 # errors that are none (GCC manual, Instrumentation Options); the same sources are built without one.

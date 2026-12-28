@@ -1,0 +1,35 @@
+# The linter, clang-tidy 23: what no compiler warning sees. All groups are on and a finding stops the check. A rule is
+# left out here only for the whole project, with its reason: the code cannot follow it, or would be worse to read.
+Checks:
+  - 'bugprone-*,clang-analyzer-*,concurrency-*,cppcoreguidelines-*,misc-*,modernize-*,performance-*,portability-*,readability-*'
+  # the style of the project, not a mistake: delete the line of a rule that you want
+  - '-readability-identifier-length'
+  - '-readability-magic-numbers'
+  - '-cppcoreguidelines-avoid-magic-numbers'
+  - '-readability-math-missing-parentheses'
+  - '-modernize-use-trailing-return-type'
+  # every compiler of today knows it
+  - '-portability-avoid-pragma-once'
+  # clang-format decides about the last comma
+  - '-readability-trailing-comma'
+  # reports every function with two numbers side by side
+  - '-bugprone-easily-swappable-parameters'
+  # [] is meant: the sanitizer build checks the bounds
+  - '-cppcoreguidelines-pro-bounds-avoid-unchecked-container-access'
+  - '-cppcoreguidelines-pro-bounds-constant-array-index'
+  # wants no `const` where misc-const-correctness wants one
+  - '-performance-no-automatic-move'
+  # the iterator of an array is a pointer in libstdc++ and a class in MSVC: `const auto *it` does not build there
+  - '-readability-qualified-auto'
+WarningsAsErrors: '*'
+# the headers of the project, wherever it is checked out; those of others are included with <>
+HeaderFilterRegex: '.*'
+SystemHeaders: false
+# clang-analyzer follows the calls of a function, but not into the standard library: there it spent most of the time and
+# its limit of steps, and found less of the mistakes in our code
+ExtraArgs: ['-Xclang', '-analyzer-config', '-Xclang', 'c++-stdlib-inlining=false,max-nodes=20000']
+CheckOptions:
+  cppcoreguidelines-special-member-functions.AllowMissingMoveFunctions: true
+  cppcoreguidelines-special-member-functions.AllowSoleDefaultDtor: true
+  misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true
+  cppcoreguidelines-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: true

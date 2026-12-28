@@ -45,6 +45,12 @@
       "displayName": "Linux: data races",
       "inherits": "linux-base",
       "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "PROJECT_SANITIZER": "thread" }
+    },
+    {
+      "name": "linux-lint",
+      "displayName": "Linux: how clang-tidy reads each file (only configured, not built)",
+      "inherits": "linux-base",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Debug", "PROJECT_LINT": "ON" }
     }
   ],
   "buildPresets": [
