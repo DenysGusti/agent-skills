@@ -51,9 +51,10 @@ start from the name alone.
   is no answer to the others.
 - **A finding of a check is fixed at its cause**, found with a small example first; code is not rewritten until the
   message goes away.
-- **A suppression** (`NOLINT`, `type: ignore`, `noqa`) names its rule and its reason in the same line, and only where
-  the check is wrong about this line. In the configuration a single rule is switched off for the smallest path that
-  fits, with its reason; for the whole project only one that finds no mistakes.
+- **No suppression in a source file** (`NOLINT`, `type: ignore`, `noqa`): the cause is corrected. A rule that is wrong
+  here or makes the code worse is switched off in the configuration, a single rule for the smallest path that fits, with
+  its reason; for the whole project only one that finds no mistakes. <A PROJECT WITH OLD ONES: ALLOWED WITH THE RULE AND
+  THE REASON IN THE SAME LINE, NO NEW ONES>
 - **A check that looks wrong is reported, not passed by:** stop, say which one, why, and what you propose. No
   `--no-verify`, no skipped or loosened test, no `|| true`: a green check reached that way hides the next real error.
   "Not done, because" is a good result.
@@ -72,7 +73,7 @@ start from the name alone.
 ## Who checks what
 
 - the compiler / linter / type checker: <WHAT>
-- the git hooks (`.githooks/`): private and too large files, keys, conflict markers, suppressions without a reason
+- the git hooks (`.githooks/`): private and too large files, keys, conflict markers, suppressions
   (`tools/check_changes.sh`); the co-author line of an agent; the main branch only moves forward
 - the CI (`.github/workflows/`): the same script, and <BUILDS AND TESTS>
 - nobody but the author: every other line of this file. Read your own diff against it before a commit.

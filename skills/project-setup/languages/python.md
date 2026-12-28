@@ -71,7 +71,9 @@ uv lock --upgrade                 # newer versions: its own commit, with all che
 
 - **In a uv project run everything with `uv run`**, never the Python that happens to be on the path; no `pip install`
   into the environment: it would not be in `uv.lock`.
-- **`# ty: ignore[rule]  reason`** and **`# noqa: RULE  reason`**: with the rule and, in the same line, the reason. ruff
+- **No `noqa` and no `type: ignore` in a new project:** `per-file-ignores` of ruff and `[[tool.ty.overrides]]` name the
+  rule and the smallest path. Where a project has old ones:
+  **`# ty: ignore[rule]  reason`** and **`# noqa: RULE  reason`**, with the rule and, in the same line, the reason. ruff
   asks for the rule (`PGH`), ruff and ty report one that is no longer needed, the hook looks for the reason.
 - **`except Exception: pass` is no handling:** a caught error is one the code knows what to do with.
 - **Notebooks** are for looking at results; code that is used twice goes into the package and gets a test. Clear the

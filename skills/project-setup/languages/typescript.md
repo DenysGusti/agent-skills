@@ -59,8 +59,13 @@ npm outdated             # newer versions: their own commit, with all checks
 
 - **Data from outside is checked when it comes in** (a schema library such as zod, or a function that looks): `as T` on
   parsed JSON is a claim that nobody checks.
-- **`// @ts-expect-error: reason`**, never `@ts-ignore`: it reports itself when it is no longer needed.
-  **`// oxlint-disable-next-line rule -- reason`** likewise.
+- **No `@ts-expect-error` and no `oxlint-disable` in a new project:** `overrides` in `.oxlintrc.json` name the rule and the
+  smallest path. Where a project has old ones: `// @ts-expect-error: reason`, never `@ts-ignore`, and
+  `// oxlint-disable-next-line rule -- reason`; both report themselves when they are no longer needed.
+- **The rules of oxlint:** four groups as a whole, of `restriction` and `style` only the rules that find mistakes. Tried on
+  a website of 220 files (2026-12-28): all six groups gave 21,900 findings, most of them about style (numbers, short
+  names, `async` itself); the chosen ones about 2,000, a quarter of them `!` behind a value that may be missing. An
+  older project starts with `correctness` and `suspicious` (700) and adds a group when the one before is clean.
 - **A promise is awaited or handled.** A forgotten one loses its error.
 
 ## A website

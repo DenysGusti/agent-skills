@@ -36,7 +36,8 @@ Before warnings block: clippy without `-- -D warnings`.
 
 ## Rules
 
-- **`#[expect(rule, reason = "...")]`**, not `#[allow]`: it reports itself when it is no longer needed.
+- **No `#[allow]` and no `#[expect]` in a new project:** a rule is left out in `Cargo.toml`, with its reason. Where a project
+  has old ones: `#[expect(rule, reason = "...")]`, which reports itself when it is no longer needed.
 - **Warnings are errors on the command line, not in the source:** `#![deny(warnings)]` breaks the build of everyone who
   uses the crate when a new compiler has a new warning.
 - **An error the caller can handle is a `Result`**; `panic!` is for a mistake in the program.

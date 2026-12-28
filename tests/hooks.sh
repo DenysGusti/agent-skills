@@ -76,6 +76,17 @@ git add -f private-words.txt
 try 'the list of private words' stop 'private-words.txt' git commit -qm list
 git reset -q && rm private-words.txt
 
+# none: the script as it is copied
+none() { printf '%s\n' "$2" > "$1" && git add -A && try "no suppression: $1" stop "$1:1" git commit -qm lint; undo; }
+none b.cpp 'int x; // NOLINT(some-check): the library needs this name'
+none c.cpp '#pragma GCC diagnostic ignored "-Wshadow" // the library needs this name'
+none b.py 'x = 1  # noqa: E501  the address is one word'
+none b.ts '// @ts-expect-error: the stub is wrong'
+none b.rs '#[expect(clippy::unwrap_used, reason = "a demo")]'
+# reason: a project that has old ones
+sed 's/^suppressions=none /suppressions=reason /' tools/check_changes.sh > "$work/new.sh" &&
+    cat "$work/new.sh" > tools/check_changes.sh && git add -A
+try 'suppressions with a reason are allowed' pass '' git commit -qm setting
 echo 'int x; // NOLINT(some-check)' > b.cpp && git add -A
 try 'a suppression without a reason' stop 'b.cpp:1' git commit -qm lint
 printf 'int x; // NOLINT(some-check): the library needs this name\n' > b.cpp

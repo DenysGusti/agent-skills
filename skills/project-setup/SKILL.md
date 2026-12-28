@@ -113,10 +113,12 @@ commit of its own that builds and passes the tests:
    .git-blame-ignore-revs`, and `git blame` then fails on a branch without the file). A squash or a rebase gives the
    commit another hash: enter the one that is on the main branch.
 2. **The warnings.** All rules on; group the findings by rule with counts and read examples of each. Rules that find
-   real bugs in few places: fix now, one rule per commit, a bug with its test. Where the check is wrong, the exception
-   is as small as it can be:
-   - a few places: a suppression with its reason in that line;
-   - many places in one kind of file: single rules, not groups, for the smallest path that fits (tests, but not the
+   real bugs in few places: fix now, one rule per commit, a bug with its test. **A new project has no suppression in its
+   source files** (`suppressions=none` in `tools/check_changes.sh`): the code is corrected or the rule is left out in
+   the configuration, with its reason. A setting of the rule often fits better than leaving it out. Where the check is
+   wrong, the exception is as small as it can be:
+   - a few places in a project that already has suppressions (`suppressions=reason`): one with its reason in that line;
+   - places in one kind of file: single rules, not groups, for the smallest path that fits (tests, but not the
      helpers they share);
    - the whole project: only a rule that finds no mistakes (a style the owner decided against, a note about padding or
      inlining). One that can find a mistake is not switched off everywhere because it is wrong in ten places.
@@ -125,7 +127,7 @@ commit of its own that builds and passes the tests:
    2026-12`, which nobody takes for a checked exception. Then warnings are errors, in the hook or the CI. A tool that
    cannot freeze places: the rule only reports in the files that have old findings and blocks in all others.
 4. **The frozen places go away,** one rule per commit, likely bugs first, style last; their number only falls. A place
-   that turns out to be right gets its real reason instead of the marker.
+   that turns out to be right gets its real reason instead of the marker. When none is left: `suppressions=none`.
 
 **The scripts and workflows too:** `uvx --from shellcheck-py==0.12.0.1 shellcheck` over the shell scripts and hooks,
 `uvx --from actionlint-py==1.7.12.25 actionlint` over the workflows (it may not know the newest runners yet: `-ignore`
@@ -163,7 +165,7 @@ stops, undo; in a copy (`git worktree` in a temporary folder), not in the files 
 what this project has. When a planted mistake is missed, look at the plant first: it may change nothing that is checked.
 A rule with a number: the check uses the same number, not one near it.
 
-- a file over the limit, a file named `.env`, a suppression without a reason: the commit is stopped;
+- a file over the limit, a file named `.env`, a suppression (or one without a reason): the commit is stopped;
 - a badly formatted line, a warning, a wrong type, a failing test: each its own check fails;
 - **the tests themselves,** when tests are part of the order: three to five small mistakes in the most important code,
   one at a time (a part of a sum left out, a factor 0.99, a record not written), and undone at once: a mistake that no

@@ -104,6 +104,11 @@ typescript() {
     bad 'any' no-explicit-any lint 'export const f = (a: any): number => a.b;'
     bad 'a forgotten await' no-floating-promises lint \
         'const g = async (): Promise<number> => 1; export const f = (): void => { g(); };'
+    bad 'a value of any type handed on' no-unsafe-return lint \
+        'export const f = (text: string): number => JSON.parse(text);'
+    bad 'an empty text taken for a missing one' strict-boolean-expressions lint \
+        'export const f = (a: string | undefined): number => (a ? 1 : 2);'
+    bad 'a function without its type' explicit-module-boundary-types lint 'export const f = (a: number) => a + 1;'
     bad 'a missing case' switch-exhaustiveness-check lint \
         'export const f = (a: "x" | "y"): number => { switch (a) { case "x": return 1; } return 2; };'
     bad 'a suppression without a reason' ban-ts-comment lint '// @ts-expect-error

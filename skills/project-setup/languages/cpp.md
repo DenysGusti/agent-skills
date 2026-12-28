@@ -62,7 +62,9 @@ Before warnings block: configure with `--compile-no-warning-as-error`.
   pointer instead of loops cost 5 to 7 % of the running time with MSVC. In code that runs millions of times: a loop.
 - **What the linter checks goes out of `AGENTS.md`** (`const`, global variables, casts), once a planted mistake has
   stopped it. It cannot check masks around a wrong value, the order of a sum, or who owns what: those stay as text.
-- **`NOLINT` and the like** name the check and the reason in the same line; the hook looks for it.
+- **No `NOLINT` and no `#pragma` against a warning** in a new project; the hook stops them. A program of 90 modules got
+  along without one: 18 rules are left out in its `.clang-tidy`, each with its reason. In a project that has old ones
+  they name the check and the reason in the same line.
 - **Each sanitizer has its own preset and build folder.** Address and thread cannot be in one program.
 - **The number of jobs** is `CMAKE_BUILD_PARALLEL_LEVEL` in the environment, not in a preset.
 

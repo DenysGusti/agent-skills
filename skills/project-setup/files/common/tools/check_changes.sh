@@ -5,6 +5,8 @@
 #        tools/check_changes.sh <base commit>   what HEAD changed since it left <base commit>
 #        tools/check_changes.sh --all           every file of HEAD
 max_kb=1000            # a larger file: Git LFS, or "<path> allow-large" in .gitattributes with the reason above it
+suppressions=none      # none: no warning is silenced in a source file, a rule is left out in the configuration;
+                       # reason: allowed with its reason in the same line (a project that still has old ones)
 max_rules=24000        # bytes of AGENTS.md: Antigravity cuts a longer rule file
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -66,15 +68,21 @@ fi
 conflicts=$(matching '^[^:]*:[0-9]+:(<<<<<<< |>>>>>>> )')
 [ -z "$conflicts" ] || report 'conflict markers' "$conflicts"
 
-# a suppressed warning says why, in the same line, after the name of the rule
+# a warning is not silenced in a source file, or it says why, in the same line, after the name of the rule
 marks='NOLINT(NEXTLINE|BEGIN)?(\([^)]*\))?|clang-format off|# *pragma +warning *\( *disable *:[ 0-9]*\)'
 marks="$marks|# *noqa(: *[A-Z]+[0-9]+([, ]+[A-Z]+[0-9]+)*)?|fmt: *(off|skip)|# *(type|ty|pyright): *ignore(\[[^]]*\])?"
 marks="$marks|(ox|es)lint-disable(-next-line|-line)?( +[@a-z0-9/-]+(, *[@a-z0-9/-]+)*)?|@ts-(ignore|expect-error|nocheck)"
-bare=$(printf '%s\n' "$added" | marks=$marks LC_ALL=C awk '
-    /^[^:]*\.(md|rst|txt):/ { next }
+marks="$marks|# *pragma +(GCC|clang) +diagnostic +ignored( *\"[^\"]*\")?"
+# clippy itself asks for the reason of an attribute, which may stand in its next line
+[ "$suppressions" != none ] || marks="$marks|#!?\[ *(allow|expect) *\("
+bare=$(printf '%s\n' "$added" | marks=$marks suppressions=$suppressions LC_ALL=C awk '
+    /^[^:]*\.(md|rst|txt):/ || /^tools\/check_changes\.sh:/ { next }
     match($0, ENVIRON["marks"]) {
+        if (ENVIRON["suppressions"] == "none") { print; next }
         why = substr($0, RSTART + RLENGTH); gsub(/[^A-Za-z]/, "", why); if (length(why) < 3) print }') || exit 1
-[ -z "$bare" ] || report 'a suppressed warning without its reason in the same line' "$bare"
+if [ "$suppressions" = none ]; then what='a warning silenced in a source file (correct the cause, or leave the rule out in the configuration)'
+else what='a suppressed warning without its reason in the same line'; fi
+[ -z "$bare" ] || report "$what" "$bare"
 
 # without the bit Linux and macOS skip a hook with no more than a hint; a commit on Windows does not set it
 no_bit=$(git ls-files -s .githooks | grep '^100644' | cut -f2)
